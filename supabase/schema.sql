@@ -1,0 +1,98 @@
+-- Jalankan di Supabase: SQL Editor > New query > paste > Run
+
+create table profiles (
+  id uuid primary key references auth.users on delete cascade,
+  full_name text, avatar_url text,
+  role text not null default 'student' check (role in ('student','buddy','admin'))
+);
+
+create table buddy_profiles (
+  id uuid primary key references profiles(id) on delete cascade,
+  education text, bio text,
+  subjects text[] default '{}', levels text[] default '{}', methods text[] default '{online}',
+  price int not null default 50000,
+  rating numeric(2,1) default 0, sessions int default 0,
+  available boolean default true
+);
+
+create table availability_slots (
+  id uuid primary key default gen_random_uuid(),
+  buddy_id uuid not null references buddy_profiles(id) on delete cascade,
+  starts_at timestamptz not null, ends_at timestamptz not null,
+  status text not null default 'available' check (status in ('available','pending','booked')),
+  unique (buddy_id, starts_at)
+);
+
+create table bookings (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references profiles(id),
+  buddy_id uuid not null references buddy_profiles(id),
+  slot_id uuid not null references availability_slots(id),
+  method text default 'online', note text,
+  status text not null default 'pending' check (status in ('pending','confirmed','rejected','cancelled','done')),
+  created_at timestamptz default now()
+);
+
+create table reviews (
+  id uuid primary key default gen_random_uuid(),
+  booking_id uuid unique references bookings(id), buddy_id uuid references buddy_profiles(id),
+  rating int check (rating between 1 and 5), comment text, created_at timestamptz default now()
+);
+create table favorites (student_id uuid references profiles(id), buddy_id uuid references buddy_profiles(id), primary key (student_id, buddy_id));
+create table notifications (id uuid primary key default gen_random_uuid(), user_id uuid references profiles(id), message text, created_at timestamptz default now());
+create table ads (id serial primary key, title text, body text, active boolean default true);
+
+-- Buat profil otomatis saat user mendaftar
+create function handle_new_user() returns trigger language plpgsql security definer as $$
+declare r text := coalesce(new.raw_user_meta_data->>'role','student');
+begin
+  if r not in ('student','buddy') then r := 'student'; end if; -- admin hanya lewat SQL manual
+  insert into profiles (id, full_name, role) values (new.id, new.raw_user_meta_data->>'full_name', r);
+  if r = 'buddy' then insert into buddy_profiles (id) values (new.id); end if;
+  return new;
+end $$;
+create trigger on_signup after insert on auth.users for each row execute function handle_new_user();
+
+-- Slot otomatis ikut status pemesanan (menutup slot setelah dikonfirmasi)
+create function sync_slot() returns trigger language plpgsql security definer as $$
+begin
+  update availability_slots set status = case
+    when new.status = 'pending' then 'pending'
+    when new.status in ('confirmed','done') then 'booked'
+    else 'available' end
+  where id = new.slot_id;
+  return new;
+end $$;
+create trigger booking_sync after insert or update of status on bookings for each row execute function sync_slot();
+
+-- Keamanan (RLS)
+create function is_admin() returns boolean language sql security definer as
+$$ select exists (select 1 from profiles where id = auth.uid() and role = 'admin') $$;
+
+alter table profiles enable row level security;
+alter table buddy_profiles enable row level security;
+alter table availability_slots enable row level security;
+alter table bookings enable row level security;
+alter table reviews enable row level security;
+alter table favorites enable row level security;
+alter table notifications enable row level security;
+alter table ads enable row level security;
+
+create policy "profil dibaca semua" on profiles for select using (true);
+create policy "ubah profil sendiri" on profiles for update using (id = auth.uid() or is_admin()) with check (role = (select role from profiles where id = auth.uid()) or is_admin());
+create policy "buddy dibaca semua" on buddy_profiles for select using (true);
+create policy "ubah buddy sendiri" on buddy_profiles for update using (id = auth.uid() or is_admin());
+create policy "slot dibaca semua" on availability_slots for select using (true);
+create policy "buddy kelola slot" on availability_slots for all using (buddy_id = auth.uid()) with check (buddy_id = auth.uid());
+create policy "lihat booking sendiri" on bookings for select using (student_id = auth.uid() or buddy_id = auth.uid() or is_admin());
+create policy "student buat booking" on bookings for insert with check (student_id = auth.uid());
+create policy "ubah booking terkait" on bookings for update using (student_id = auth.uid() or buddy_id = auth.uid() or is_admin());
+create policy "ulasan dibaca semua" on reviews for select using (true);
+create policy "student beri ulasan" on reviews for insert with check (exists (select 1 from bookings b where b.id = booking_id and b.student_id = auth.uid() and b.status = 'done'));
+create policy "favorit sendiri" on favorites for all using (student_id = auth.uid());
+create policy "notifikasi sendiri" on notifications for select using (user_id = auth.uid());
+create policy "iklan dibaca semua" on ads for select using (true);
+create policy "admin kelola iklan" on ads for all using (is_admin());
+
+-- Jadikan seseorang admin (ganti email):
+-- update profiles set role='admin' where id = (select id from auth.users where email='kamu@email.com');

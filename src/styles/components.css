@@ -1,0 +1,45 @@
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px; min-width: 0; }
+.btn { all: unset; box-sizing: border-box; cursor: pointer; padding: 11px 22px; border-radius: 999px; font-weight: 700;
+  background: var(--accent); color: #fff; transition: transform .15s, box-shadow .15s; text-align: center; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(58,63,214,.28); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.sm { padding: 6px 14px; font-size: .88rem; }
+.btn.danger { background: var(--danger); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.input, select.input { width: 100%; padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; color: inherit; }
+.chip { padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .85rem; font-weight: 500; }
+.chip.peach { background: var(--peach); color: #8a3b14; }
+.muted { color: var(--muted); }
+.price { font-family: var(--font-head); font-weight: 700; }
+
+.badge { padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; border: 1px solid currentColor; }
+.badge.available, .badge.confirmed, .badge.done { color: var(--ok); }
+.badge.pending { color: var(--warn); }
+.badge.booked, .badge.rejected, .badge.cancelled { color: var(--danger); }
+
+.avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; overflow: hidden; flex: none; }
+.avatar.lg { width: 96px; height: 96px; font-size: 2rem; }
+
+.buddy-card { display: flex; flex-direction: column; gap: 12px; transition: border-color .15s; }
+.buddy-card:hover { border-color: var(--accent); }
+
+/* Kalender slot: kotak waktu per hari */
+.slots { display: grid; grid-template-columns: repeat(7, minmax(84px, 1fr)); gap: 8px; overflow-x: auto; }
+.slots h4 { margin: 0 0 6px; font-size: .8rem; color: var(--muted); font-weight: 500; }
+.slot { all: unset; box-sizing: border-box; display: block; width: 100%; margin-bottom: 6px; padding: 7px 0; text-align: center;
+  border-radius: var(--r-sm); border: 1px solid var(--line); font-size: .82rem; cursor: pointer; }
+.slot.available { border-color: var(--ok); color: var(--ok); }
+.slot.available:hover, .slot.selected { background: var(--ok); color: #fff; }
+.slot.pending { border-style: dashed; border-color: var(--warn); color: var(--warn); cursor: default; }
+.slot.booked { background: var(--line); color: var(--muted); cursor: default; }
+.slot.empty { color: transparent; border-style: dashed; border-color: var(--line); cursor: default; }
+.legend { display: flex; gap: 14px; font-size: .85rem; color: var(--muted); }
+
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat b { font-family: var(--font-head); font-size: 1.9rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: .95rem; }
+th { color: var(--muted); font-weight: 500; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 22px; border-radius: 999px; }

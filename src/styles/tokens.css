@@ -1,0 +1,20 @@
+/* Ubah warna & ukuran dasar di sini saja */
+:root {
+  --bg: #eef0f6;
+  --surface: #ffffff;
+  --ink: #14162b;
+  --muted: #666a86;
+  --line: #d9dcee;
+  --accent: #3a3fd6;
+  --accent-soft: #e6e7fb;
+  --peach: #ffdfcf;
+  --ok: #12997a;
+  --warn: #c98100;
+  --danger: #d03a35;
+  --r-sm: 10px;
+  --r-md: 18px;
+  --r-lg: 30px;
+  --font-head: 'Sora', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --max: 1160px;
+}
