@@ -8,6 +8,7 @@ import { rupiah } from '../../lib/constants'
 import DashboardShell from '../../components/dash/DashboardShell.jsx'
 import { Panel, Greeting, StatTile, BarChart, Ring, MiniList, statusRings } from '../../components/dash/widgets.jsx'
 import BookingTable from '../../components/BookingTable.jsx'
+import AddBuddyForm from '../../components/AddBuddyForm.jsx'
 
 const TABS = [
   { key: 'home', label: 'Ringkasan', icon: 'home' },
@@ -65,6 +66,7 @@ export default function AdminDashboard() {
       </>}
       {tab === 'pesan' && <Panel><div className="table-wrap"><BookingTable rows={rows}
         actions={(b) => b.status === 'pending' && <button className="btn sm danger" onClick={() => act(b.id, 'cancelled')}>Batalkan</button>} /></div></Panel>}
+      {tab === 'buddy' && <Panel title="Tambah Study Buddy"><AddBuddyForm onDone={reloadBuddies} /></Panel>}
       {tab === 'buddy' && <Panel title="Manajemen profil Study Buddy"><div className="table-wrap"><table>
         <thead><tr><th>Nama</th><th>Tarif</th><th>Rating</th><th>Status</th><th /></tr></thead>
         <tbody>{(buddies || []).map((b) => <tr key={b.id}><td>{b.name}</td><td>{rupiah(b.price)}</td><td>{b.rating}</td>

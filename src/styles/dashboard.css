@@ -88,3 +88,9 @@
   .greet-art { display: none; }
   .dash-user span { display: none; }
 }
+
+/* Form tambah Study Buddy */
+.add-buddy { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.add-buddy .area, .add-buddy .row, .add-buddy .btn, .add-buddy p { grid-column: 1 / -1; }
+.add-buddy .area { border-radius: 18px; min-height: 84px; resize: vertical; font-family: inherit; }
+@media (max-width: 700px) { .add-buddy { grid-template-columns: minmax(0, 1fr); } }

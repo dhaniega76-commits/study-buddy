@@ -1,5 +1,6 @@
 // Semua komunikasi ke Supabase ada di SINI. Halaman tidak memanggil supabase langsung.
-import { supabase, isDemo } from './supabase'
+import { createClient } from '@supabase/supabase-js'
+import { supabase, isDemo, supabaseUrl, supabaseKey } from './supabase'
 import { DEMO_BUDDIES, DEMO_BOOKINGS, DEMO_NOTIFS, makeDemoSlots } from '../data/demo'
 
 const flat = (b) => ({ ...b, name: b.profiles?.full_name, avatar: b.profiles?.avatar_url })
@@ -101,4 +102,24 @@ export async function rescheduleBooking(bookingId, slotId) {
   if (isDemo) return
   const { error } = await supabase.rpc('reschedule_booking', { p_booking: bookingId, p_slot: slotId })
   if (error) throw error
+}
+
+// Admin menambah Study Buddy baru.
+// Akun dibuat lewat klien Supabase sementara (tanpa menyimpan sesi) supaya admin tidak ikut logout.
+// Trigger handle_new_user di database otomatis membuat profil + buddy_profiles; lalu datanya dilengkapi di sini.
+export async function createBuddy(f) {
+  if (isDemo) {
+    DEMO_BUDDIES.push({ id: 'b' + Date.now(), name: f.name, education: f.education, bio: f.bio, subjects: f.subjects,
+      levels: f.levels, methods: f.methods, price: f.price, rating: 0, sessions: 0, available: true })
+    return
+  }
+  const temp = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
+  const { data, error } = await temp.auth.signUp({
+    email: f.email, password: f.password, options: { data: { full_name: f.name, role: 'buddy' } },
+  })
+  if (error) throw error
+  if (!data.user || data.user.identities?.length === 0) throw new Error('Email sudah terdaftar.')
+  ok(await supabase.from('buddy_profiles').update({
+    education: f.education, bio: f.bio, subjects: f.subjects, levels: f.levels, methods: f.methods, price: f.price,
+  }).eq('id', data.user.id))
 }
