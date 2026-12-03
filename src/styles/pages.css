@@ -29,3 +29,4 @@
   .hero, .directory, .profile-cols { grid-template-columns: 1fr; }
   .filters { position: static; }
 }
+.profile-cols > .card { align-self: start; }

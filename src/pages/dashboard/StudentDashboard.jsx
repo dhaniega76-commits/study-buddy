@@ -10,6 +10,7 @@ import { Panel, Greeting, BarChart, Ring, MiniList, statusRings } from '../../co
 import BookingTable from '../../components/BookingTable.jsx'
 import BuddyCard from '../../components/BuddyCard.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
+import ReschedulePanel from '../../components/ReschedulePanel.jsx'
 
 const TABS = [
   { key: 'home', label: 'Dashboard', icon: 'home' },
@@ -25,11 +26,15 @@ export default function StudentDashboard() {
   const { user } = useAuth()
   const [tab, setTab] = useState('home')
   const [name, setName] = useState(user.name || '')
+  const [resched, setResched] = useState(null)
   const { data, reload } = useAsync(() => getBookings('student', user.id))
   const { data: favs } = useAsync(() => getFavorites(user.id))
   const { data: notifs } = useAsync(() => getNotifications(user.id))
   const rows = data || []
   const upcoming = rows.filter((b) => b.status === 'confirmed' && new Date(b.slot?.starts_at) > new Date())
+  const manage = (b) => <>
+    <button className="btn sm ghost" onClick={() => setResched(b)}>Ubah jadwal</button>
+    <button className="btn sm ghost" onClick={() => cancel(b.id)}>Batalkan</button></>
   const cancel = async (id) => { await setBookingStatus(id, 'cancelled'); reload() }
   const review = async (b) => {
     const rating = Number(prompt('Rating 1–5?'))
@@ -64,10 +69,12 @@ export default function StudentDashboard() {
         </div>
       )}
 
-      {tab === 'jadwal' && <Panel><div className="table-wrap"><BookingTable who="student" rows={upcoming}
-        actions={(b) => <button className="btn sm ghost" onClick={() => cancel(b.id)}>Batalkan</button>} /></div></Panel>}
+      {resched && ['jadwal', 'status'].includes(tab) && (
+        <ReschedulePanel booking={resched} onClose={() => setResched(null)} onDone={() => { setResched(null); reload() }} />
+      )}
+      {tab === 'jadwal' && <Panel><div className="table-wrap"><BookingTable who="student" rows={upcoming} actions={manage} /></div></Panel>}
       {tab === 'status' && <Panel><div className="table-wrap"><BookingTable who="student" rows={rows}
-        actions={(b) => b.status === 'pending' && <button className="btn sm ghost" onClick={() => cancel(b.id)}>Batalkan</button>} /></div></Panel>}
+        actions={(b) => ['pending', 'confirmed'].includes(b.status) && manage(b)} /></div></Panel>}
       {tab === 'riwayat' && <Panel><div className="table-wrap"><BookingTable who="student" rows={rows.filter((b) => b.status === 'done')}
         actions={(b) => <button className="btn sm" onClick={() => review(b)}>Beri ulasan</button>} /></div></Panel>}
       {tab === 'favorit' && <div className="grid grid-3">{(favs || []).map((b) => <BuddyCard key={b.id} buddy={b} />)}</div>}

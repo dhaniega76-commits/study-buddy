@@ -59,9 +59,26 @@ export async function getNotifications(userId) {
   if (isDemo) return DEMO_NOTIFS
   return ok(await supabase.from('notifications').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20))
 }
+const demoAds = [{ id: 1, title: 'Paket 5 sesi hemat 15%', body: 'Berlaku sampai akhir bulan.', active: true }]
 export async function getAds() {
-  if (isDemo) return [{ id: 1, title: 'Paket 5 sesi hemat 15%', body: 'Berlaku sampai akhir bulan.' }]
+  if (isDemo) return demoAds.filter((a) => a.active)
   return ok(await supabase.from('ads').select('*').eq('active', true).limit(3))
+}
+export async function getAllAds() {
+  if (isDemo) return [...demoAds]
+  return ok(await supabase.from('ads').select('*').order('id'))
+}
+export async function saveAd(ad) {
+  if (isDemo) return demoAds.push({ id: Date.now(), active: true, ...ad })
+  ok(await supabase.from('ads').insert({ title: ad.title, body: ad.body }))
+}
+export async function setAdActive(id, active) {
+  if (isDemo) return demoAds.forEach((a) => a.id === id && (a.active = active))
+  ok(await supabase.from('ads').update({ active }).eq('id', id))
+}
+export async function deleteAd(id) {
+  if (isDemo) return demoAds.splice(demoAds.findIndex((a) => a.id === id), 1)
+  ok(await supabase.from('ads').delete().eq('id', id))
 }
 export async function getAdminStats() {
   if (isDemo) return { users: 128, buddies: 24, bookings: 312, pending: 9, total: 18750000 }
@@ -77,4 +94,11 @@ export async function updateName(userId, fullName) {
 }
 export async function setBuddyField(id, patch) {
   if (!isDemo) ok(await supabase.from('buddy_profiles').update(patch).eq('id', id))
+}
+
+// Ajukan perubahan jadwal: pesanan pindah ke slot lain dan kembali "Menunggu" (fungsi SQL reschedule_booking)
+export async function rescheduleBooking(bookingId, slotId) {
+  if (isDemo) return
+  const { error } = await supabase.rpc('reschedule_booking', { p_booking: bookingId, p_slot: slotId })
+  if (error) throw error
 }

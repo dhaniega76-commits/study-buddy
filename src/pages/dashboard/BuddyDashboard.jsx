@@ -12,6 +12,7 @@ import SlotCalendar from '../../components/SlotCalendar.jsx'
 const TABS = [
   { key: 'home', label: 'Ringkasan', icon: 'home' },
   { key: 'minta', label: 'Permintaan baru', icon: 'inbox' },
+  { key: 'semua', label: 'Semua pesanan', icon: 'list' },
   { key: 'jadwal', label: 'Jadwal saya', icon: 'calendar' },
   { key: 'uang', label: 'Pendapatan', icon: 'wallet' },
   { key: 'tarif', label: 'Tarif & mapel', icon: 'settings' },
@@ -62,6 +63,9 @@ export default function BuddyDashboard() {
       </>}
 
       {tab === 'minta' && <Panel><div className="table-wrap"><BookingTable rows={pending} actions={buttons} /></div></Panel>}
+      {tab === 'semua' && <Panel><div className="table-wrap"><BookingTable rows={rows} actions={(b) =>
+        b.status === 'pending' ? buttons(b)
+          : b.status === 'confirmed' && <button className="btn sm" onClick={() => decide(b.id, 'done')}>Tandai selesai</button>} /></div></Panel>}
       {tab === 'jadwal' && <Panel title="Atur jadwal kosong">
         <p className="muted">Klik jam kosong untuk membukanya. Klik jam hijau untuk menutupnya.</p>
         <SlotCalendar slots={slots || []} onEmpty={async (iso) => { await addSlot(user.id, iso); reloadSlots() }}

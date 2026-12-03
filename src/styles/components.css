@@ -43,3 +43,11 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: .95rem; }
 th { color: var(--muted); font-weight: 500; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 22px; border-radius: 999px; }
+
+/* Kalender: tampilan harian + tombol pilih tampilan */
+.slot-day { margin: 0 0 10px; font-size: .95rem; font-weight: 500; }
+.slots-day { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.slots-day .slot { margin: 0; padding: 10px 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: #fff; }
+.seg button { all: unset; cursor: pointer; padding: 4px 12px; border-radius: 999px; font-size: .82rem; color: var(--muted); }
+.seg button.on { background: var(--accent); color: #fff; }
