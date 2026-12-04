@@ -4,22 +4,31 @@ import { supabase, isDemo } from '../lib/supabase'
 const AuthCtx = createContext(null)
 export const useAuth = () => useContext(AuthCtx)
 
-// user = { id, name, role }  — role: 'student' | 'buddy' | 'admin'
+// user = { id, name, role }  — role: 'student' | 'buddy' | 'admin' (diambil dari tabel profiles)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(!isDemo)
+  const [authError, setAuthError] = useState('')
 
   async function loadProfile(session) {
     if (!session) { setUser(null); return setLoading(false) }
-    const { data } = await supabase.from('profiles').select('full_name, role').eq('id', session.user.id).single()
-    setUser({ id: session.user.id, name: data?.full_name, role: data?.role || 'student' })
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle()
+    if (error || !data?.role) {
+      // Jangan diam-diam dianggap student: tampilkan penyebabnya agar mudah diperbaiki
+      setUser(null)
+      setAuthError(error ? `Profil gagal dibaca: ${error.message}` : 'Akun ini belum punya baris di tabel profiles (lihat supabase/fix-roles.sql).')
+    } else {
+      setAuthError('')
+      setUser({ id: session.user.id, name: data.full_name || session.user.email, role: data.role, whatsapp: data.whatsapp || '' })
+    }
     setLoading(false)
   }
 
   useEffect(() => {
     if (isDemo) return
     supabase.auth.getSession().then(({ data }) => loadProfile(data.session))
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => loadProfile(s))
+    // setTimeout: jangan memanggil query Supabase langsung di dalam callback ini (bisa macet)
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setTimeout(() => loadProfile(s), 0))
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -27,7 +36,7 @@ export function AuthProvider({ children }) {
   const signUp = (email, password, name, role) =>
     supabase.auth.signUp({ email, password, options: { data: { full_name: name, role } } })
   const signOut = () => (isDemo ? setUser(null) : supabase.auth.signOut())
-  const demoLogin = (role) => setUser({ id: role === 'buddy' ? 'b1' : 'u1', name: 'Pengguna Demo', role })
+  const demoLogin = (role) => setUser({ id: role === 'buddy' ? 'b1' : 'u1', name: role === 'admin' ? 'Admin Demo' : 'Pengguna Demo', role, whatsapp: '081234567890' })
 
-  return <AuthCtx.Provider value={{ user, loading, signIn, signUp, signOut, demoLogin }}>{children}</AuthCtx.Provider>
+  return <AuthCtx.Provider value={{ user, loading, authError, signIn, signUp, signOut, demoLogin }}>{children}</AuthCtx.Provider>
 }

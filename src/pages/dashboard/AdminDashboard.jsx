@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAsync } from '../../hooks/useAsync'
-import { getAdminStats, getBookings, setBookingStatus, getBuddies, setBuddyField, getAllAds, saveAd, setAdActive, deleteAd } from '../../lib/api'
+import { getAdminStats, getBookings, setBookingStatus, getBuddies, setBuddyField, getAllAds, saveAd, setAdActive, deleteAd, getProfiles, setUserRole } from '../../lib/api'
 import { downloadCsv } from '../../lib/csv'
 import { weekly } from '../../lib/stats'
 import { fmtDate } from '../../lib/constants'
@@ -9,11 +9,14 @@ import DashboardShell from '../../components/dash/DashboardShell.jsx'
 import { Panel, Greeting, StatTile, BarChart, Ring, MiniList, statusRings } from '../../components/dash/widgets.jsx'
 import BookingTable from '../../components/BookingTable.jsx'
 import AddBuddyForm from '../../components/AddBuddyForm.jsx'
+import ScheduleManager from '../../components/ScheduleManager.jsx'
 
 const TABS = [
   { key: 'home', label: 'Ringkasan', icon: 'home' },
   { key: 'pesan', label: 'Pemesanan', icon: 'list' },
-  { key: 'buddy', label: 'Study Buddy', icon: 'users' },
+  { key: 'jadwal', label: 'Jadwal', icon: 'calendar' },
+  { key: 'buddy', label: 'Study Buddy', icon: 'user' },
+  { key: 'orang', label: 'Pengguna', icon: 'users' },
   { key: 'iklan', label: 'Iklan', icon: 'inbox' },
   { key: 'laporan', label: 'Laporan', icon: 'wallet' },
 ]
@@ -25,6 +28,8 @@ export default function AdminDashboard() {
   const { data: buddies, reload: reloadBuddies } = useAsync(getBuddies)
   const { data: ads, reload: reloadAds } = useAsync(getAllAds)
   const [ad, setAd] = useState({ title: '', body: '' })
+  const { data: people, reload: reloadPeople } = useAsync(getProfiles)
+  const [target, setTarget] = useState('')
   const rows = data || []
   const act = async (id, st) => { await setBookingStatus(id, st); reload() }
   const toggle = async (b) => { await setBuddyField(b.id, { available: !b.available }); reloadBuddies() }
@@ -66,6 +71,21 @@ export default function AdminDashboard() {
       </>}
       {tab === 'pesan' && <Panel><div className="table-wrap"><BookingTable rows={rows}
         actions={(b) => b.status === 'pending' && <button className="btn sm danger" onClick={() => act(b.id, 'cancelled')}>Batalkan</button>} /></div></Panel>}
+      {tab === 'jadwal' && <>
+        <Panel title="Atur jadwal kosong Study Buddy">
+          <select className="input" style={{ maxWidth: 340 }} value={target || buddies?.[0]?.id || ''} onChange={(e) => setTarget(e.target.value)}>
+            {(buddies || []).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        </Panel>
+        {(target || buddies?.[0]?.id) && <ScheduleManager key={target || buddies[0].id} buddyId={target || buddies[0].id} isAdmin />}
+      </>}
+      {tab === 'orang' && <Panel title="Akun pengguna"><div className="table-wrap"><table>
+        <thead><tr><th>Nama</th><th>Peran</th></tr></thead>
+        <tbody>{(people || []).map((p) => <tr key={p.id}><td>{p.full_name || '(tanpa nama)'}</td>
+          <td><select className="input" style={{ width: 'auto', padding: '6px 14px' }} value={p.role}
+            onChange={async (e) => { await setUserRole(p.id, e.target.value); reloadPeople(); reloadBuddies() }}>
+            <option value="student">Student</option><option value="buddy">Study Buddy</option><option value="admin">Admin</option></select></td></tr>)}</tbody>
+      </table></div></Panel>}
       {tab === 'buddy' && <Panel title="Tambah Study Buddy"><AddBuddyForm onDone={reloadBuddies} /></Panel>}
       {tab === 'buddy' && <Panel title="Manajemen profil Study Buddy"><div className="table-wrap"><table>
         <thead><tr><th>Nama</th><th>Tarif</th><th>Rating</th><th>Status</th><th /></tr></thead>

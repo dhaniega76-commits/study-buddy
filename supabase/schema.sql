@@ -43,7 +43,7 @@ create table notifications (id uuid primary key default gen_random_uuid(), user_
 create table ads (id serial primary key, title text, body text, active boolean default true);
 
 -- Buat profil otomatis saat user mendaftar
-create function handle_new_user() returns trigger language plpgsql security definer as $$
+create function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 declare r text := coalesce(new.raw_user_meta_data->>'role','student');
 begin
   if r not in ('student','buddy') then r := 'student'; end if; -- admin hanya lewat SQL manual
@@ -54,7 +54,7 @@ end $$;
 create trigger on_signup after insert on auth.users for each row execute function handle_new_user();
 
 -- Slot otomatis ikut status pemesanan (menutup slot setelah dikonfirmasi)
-create function sync_slot() returns trigger language plpgsql security definer as $$
+create function sync_slot() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   update availability_slots set status = case
     when new.status = 'pending' then 'pending'
@@ -66,7 +66,7 @@ end $$;
 create trigger booking_sync after insert or update of status on bookings for each row execute function sync_slot();
 
 -- Keamanan (RLS)
-create function is_admin() returns boolean language sql security definer as
+create function is_admin() returns boolean language sql security definer set search_path = public as
 $$ select exists (select 1 from profiles where id = auth.uid() and role = 'admin') $$;
 
 alter table profiles enable row level security;
@@ -101,7 +101,7 @@ create policy "admin kelola iklan" on ads for all using (is_admin());
 
 -- 1) Ubah jadwal: pesanan pindah ke slot kosong lain dan kembali "pending"
 create or replace function reschedule_booking(p_booking uuid, p_slot uuid) returns void
-language plpgsql security definer as $$
+language plpgsql security definer set search_path = public as $$
 declare b bookings%rowtype;
 begin
   select * into b from bookings where id = p_booking and student_id = auth.uid();
@@ -114,7 +114,7 @@ begin
 end $$;
 
 -- 2) Notifikasi otomatis
-create or replace function notify_booking() returns trigger language plpgsql security definer as $$
+create or replace function notify_booking() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if tg_op = 'INSERT' then
     insert into notifications (user_id, message) values (new.buddy_id, 'Ada permintaan sesi baru.');
@@ -127,7 +127,7 @@ drop trigger if exists booking_notify on bookings;
 create trigger booking_notify after insert or update of status on bookings for each row execute function notify_booking();
 
 -- 3) Rating rata-rata & jumlah sesi otomatis
-create or replace function refresh_rating() returns trigger language plpgsql security definer as $$
+create or replace function refresh_rating() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   update buddy_profiles set rating = coalesce((select round(avg(rating)::numeric, 1) from reviews where buddy_id = new.buddy_id), 0)
   where id = new.buddy_id;
@@ -136,7 +136,7 @@ end $$;
 drop trigger if exists review_rating on reviews;
 create trigger review_rating after insert on reviews for each row execute function refresh_rating();
 
-create or replace function count_session() returns trigger language plpgsql security definer as $$
+create or replace function count_session() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if new.status = 'done' and old.status is distinct from 'done' then
     update buddy_profiles set sessions = sessions + 1 where id = new.buddy_id;
@@ -145,3 +145,15 @@ begin
 end $$;
 drop trigger if exists booking_done on bookings;
 create trigger booking_done after update of status on bookings for each row execute function count_session();
+
+-- ===== Fitur tambahan 2 (sama dengan update-fitur-2.sql) =====
+-- Kolom baru
+alter table profiles add column if not exists whatsapp text;
+alter table bookings add column if not exists whatsapp text;
+alter table bookings add column if not exists contact_name text;
+
+-- Admin boleh mengatur jadwal siapa pun & menambah profil Study Buddy
+drop policy if exists "admin kelola slot" on availability_slots;
+create policy "admin kelola slot" on availability_slots for all using (is_admin()) with check (is_admin());
+drop policy if exists "admin tambah buddy" on buddy_profiles;
+create policy "admin tambah buddy" on buddy_profiles for insert with check (is_admin());

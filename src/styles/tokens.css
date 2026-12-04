@@ -1,20 +1,12 @@
-/* Ubah warna & ukuran dasar di sini saja */
+/* Warna dasar di bawah adalah nilai awal siang hari.
+   Setelah halaman dibuka, src/lib/timeTheme.js menimpa warna ini sesuai jam (lihat tabel STOPS di sana). */
 :root {
-  --bg: #eef0f6;
-  --surface: #ffffff;
-  --ink: #14162b;
-  --muted: #666a86;
-  --line: #d9dcee;
-  --accent: #3a3fd6;
-  --accent-soft: #e6e7fb;
-  --peach: #ffdfcf;
-  --ok: #12997a;
-  --warn: #c98100;
-  --danger: #d03a35;
-  --r-sm: 10px;
-  --r-md: 18px;
-  --r-lg: 30px;
-  --font-head: 'Sora', system-ui, sans-serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
+  --bg: #eef0f6; --surface: #ffffff; --ink: #14162b; --muted: #666a86; --line: #d9dcee;
+  --accent: #3a3fd6; --on-accent: #ffffff; --peach: #ffdfcf; --peach-ink: #8a3b14; --night: 0;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --ok: #12997a; --warn: #d98a00; --danger: #d6403a;
+  --r-sm: 10px; --r-md: 18px; --r-lg: 30px;
+  --font-head: 'Sora', system-ui, sans-serif; --font-body: 'DM Sans', system-ui, sans-serif;
   --max: 1160px;
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
 }

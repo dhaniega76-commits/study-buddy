@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Icon from './Icon.jsx'
 import { useAuth } from '../../hooks/useAuth.jsx'
 import { initials } from '../BuddyCard.jsx'
+import ThemeToggle from '../ThemeToggle.jsx'
 
 // Kerangka semua dashboard. `role` mengatur tema warna lewat data-role (lihat dashboard.css).
 // tabs = [{ key, label, icon }]
@@ -27,10 +28,13 @@ export default function DashboardShell({ role, roleLabel, tabs, active, onTab, c
       <div className="dash-body">
         <header className="dash-top">
           <h1>{current?.label}</h1>
+          <div className="row">
+          <ThemeToggle />
           <div className="dash-user">
             <button className="icon-btn" aria-label="Notifikasi" onClick={() => onTab(tabs.find((t) => t.icon === 'bell')?.key || active)}><Icon name="bell" /></button>
             <div className="avatar sm">{initials(user?.name || 'P')}</div>
             <span>{user?.name || 'Pengguna'}</span>
+          </div>
           </div>
         </header>
         <div className="dash-content">{children}</div>

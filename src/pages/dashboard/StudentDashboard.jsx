@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth.jsx'
 import { useAsync } from '../../hooks/useAsync'
-import { getBookings, setBookingStatus, addReview, getFavorites, getNotifications, updateName } from '../../lib/api'
+import { getBookings, setBookingStatus, addReview, getFavorites, getNotifications, updateProfile } from '../../lib/api'
 import { weekly, sameDay } from '../../lib/stats'
 import { fmtDate, rupiah } from '../../lib/constants'
 import DashboardShell from '../../components/dash/DashboardShell.jsx'
@@ -26,6 +26,8 @@ export default function StudentDashboard() {
   const { user } = useAuth()
   const [tab, setTab] = useState('home')
   const [name, setName] = useState(user.name || '')
+  const [wa, setWa] = useState(user.whatsapp || '')
+  const [saved, setSaved] = useState('')
   const [resched, setResched] = useState(null)
   const { data, reload } = useAsync(() => getBookings('student', user.id))
   const { data: favs } = useAsync(() => getFavorites(user.id))
@@ -51,7 +53,7 @@ export default function StudentDashboard() {
           <div className="stack">
             <Greeting title={`Halo, ${(user.name || 'Student').split(' ')[0]}!`}
               text={upcoming.length ? `Kamu punya ${upcoming.length} sesi yang sudah dikonfirmasi.` : 'Belum ada sesi terjadwal. Cari teman belajar yuk.'}
-              action={<Link to="/cari" className="btn sm">Cari teman belajar</Link>} />
+              action={<Link to="/booking" className="btn sm">Booking sesi</Link>} />
             <div className="split">
               <Panel title="Sesi per minggu"><BarChart values={weekly(rows)} /></Panel>
               <Panel title="Status pemesanan">
@@ -81,9 +83,14 @@ export default function StudentDashboard() {
       {tab === 'notif' && <Panel><MiniList items={(notifs || []).map((n) => ({ id: n.id, title: n.message, sub: fmtDate(n.created_at) }))} empty="Belum ada notifikasi." /></Panel>}
       {tab === 'akun' && (
         <Panel title="Pengaturan akun">
-          <form className="grid" style={{ maxWidth: 360 }} onSubmit={(e) => { e.preventDefault(); updateName(user.id, name) }}>
+          <form className="grid" style={{ maxWidth: 380 }} onSubmit={async (e) => {
+            e.preventDefault()
+            try { await updateProfile(user.id, { full_name: name, whatsapp: wa }); setSaved('Tersimpan.') } catch (err) { setSaved(err.message) }
+          }}>
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama lengkap" />
-            <button className="btn">Simpan nama</button>
+            <input className="input" value={wa} onChange={(e) => setWa(e.target.value)} placeholder="Nomor WhatsApp (untuk booking)" />
+            <button className="btn">Simpan</button>
+            {saved && <p className="muted" style={{ margin: 0 }}>{saved}</p>}
           </form>
         </Panel>
       )}

@@ -33,7 +33,7 @@ export function Greeting({ title, text, action }) {
         <rect x="20" y="14" width="150" height="92" rx="14" fill="var(--soft)" />
         {[0, 1, 2, 3, 4].map((c) => [0, 1, 2].map((r) => (
           <rect key={c + '-' + r} x={34 + c * 26} y={30 + r * 24} width="18" height="14" rx="5"
-            fill={(c + r) % 3 === 0 ? 'var(--accent)' : '#fff'} />
+            fill={(c + r) % 3 === 0 ? 'var(--accent)' : 'var(--surface)'} />
         )))}
         <circle cx="188" cy="34" r="16" fill="var(--accent)" opacity=".18" />
         <circle cx="188" cy="34" r="6" fill="var(--accent)" />

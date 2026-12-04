@@ -2,11 +2,13 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import SlotCalendar from '../SlotCalendar.jsx'
 import { makeDemoSlots } from '../../data/demo'
+import { useMemo } from 'react'
 
 // Hero: slogan + pencarian + pratinjau kalender (elemen khas Study Buddy)
 export default function Hero() {
   const nav = useNavigate()
   const [q, setQ] = useState('')
+  const slots = useMemo(() => makeDemoSlots('hero'), [])
   return (
     <section className="container hero">
       <div>
@@ -18,7 +20,7 @@ export default function Hero() {
         </form>
       </div>
       <div className="card hero-panel" aria-label="Contoh jadwal">
-        <SlotCalendar slots={makeDemoSlots()} days={5} showNav={false} />
+        <SlotCalendar slots={slots} days={5} startToday hourFrom={8} hourTo={17} showNav={false} maxHeight={330} />
       </div>
     </section>
   )

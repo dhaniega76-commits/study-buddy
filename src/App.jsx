@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx'
 import Directory from './pages/Directory.jsx'
 import BuddyProfile from './pages/BuddyProfile.jsx'
 import Login from './pages/Login.jsx'
+import BookingWizard from './pages/BookingWizard.jsx'
 import StudentDashboard from './pages/dashboard/StudentDashboard.jsx'
 import BuddyDashboard from './pages/dashboard/BuddyDashboard.jsx'
 import AdminDashboard from './pages/dashboard/AdminDashboard.jsx'
@@ -22,6 +23,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/cari" element={<Directory />} />
+        <Route path="/booking" element={<BookingWizard />} />
         <Route path="/buddy/:id" element={<BuddyProfile />} />
         <Route path="/masuk" element={<Login />} />
         <Route path="/masuk/:peran" element={<Login />} />

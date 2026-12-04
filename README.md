@@ -9,7 +9,7 @@ npm run dev        # tanpa .env = mode demo (data contoh)
 ```
 
 ## Hubungkan Supabase
-1. Buat project di supabase.com, jalankan `supabase/schema.sql` di SQL Editor. (Sudah pernah menjalankannya? Cukup jalankan `supabase/update-fitur.sql`.)
+1. Buat project di supabase.com, jalankan `supabase/schema.sql` di SQL Editor. (Sudah pernah menjalankannya? Jalankan saja `supabase/update-fitur.sql`, lalu `supabase/update-fitur-2.sql`, lalu `supabase/fix-search-path.sql`. Peran akun salah? Pakai `supabase/fix-roles.sql`.)
 2. Salin `.env.example` jadi `.env`, isi URL dan anon key.
 3. Daftar akun lewat halaman Masuk; jadikan admin lewat SQL (lihat akhir schema.sql).
 

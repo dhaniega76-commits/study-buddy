@@ -1,15 +1,15 @@
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px; min-width: 0; }
 .btn { all: unset; box-sizing: border-box; cursor: pointer; padding: 11px 22px; border-radius: 999px; font-weight: 700;
-  background: var(--accent); color: #fff; transition: transform .15s, box-shadow .15s; text-align: center; }
+  background: var(--accent); color: var(--on-accent); text-align: center; }
 .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(58,63,214,.28); }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .btn.sm { padding: 6px 14px; font-size: .88rem; }
 .btn.danger { background: var(--danger); }
 .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
 
-.input, select.input { width: 100%; padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; color: inherit; }
+.input, select.input { width: 100%; padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font: inherit; color: inherit; }
 .chip { padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .85rem; font-weight: 500; }
-.chip.peach { background: var(--peach); color: #8a3b14; }
+.chip.peach { background: var(--peach); color: var(--peach-ink); }
 .muted { color: var(--muted); }
 .price { font-family: var(--font-head); font-weight: 700; }
 
@@ -42,12 +42,12 @@
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: .95rem; }
 th { color: var(--muted); font-weight: 500; }
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 22px; border-radius: 999px; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 22px; border-radius: 999px; }
 
 /* Kalender: tampilan harian + tombol pilih tampilan */
 .slot-day { margin: 0 0 10px; font-size: .95rem; font-weight: 500; }
 .slots-day { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
 .slots-day .slot { margin: 0; padding: 10px 0; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: #fff; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
 .seg button { all: unset; cursor: pointer; padding: 4px 12px; border-radius: 999px; font-size: .82rem; color: var(--muted); }
-.seg button.on { background: var(--accent); color: #fff; }
+.seg button.on { background: var(--accent); color: var(--on-accent); }

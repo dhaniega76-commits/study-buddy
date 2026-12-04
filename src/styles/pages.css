@@ -2,16 +2,16 @@
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 48px 0 24px; }
 .hero .mark { background: var(--peach); padding: 0 .25em; border-radius: 18px; white-space: nowrap; }
 .hero-panel { border-radius: var(--r-lg); }
-.search-bar { display: flex; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px; max-width: 520px; }
+.search-bar { display: flex; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px; max-width: 520px; }
 .search-bar input { flex: 1; border: 0; outline: 0; background: transparent; padding: 0 16px; font: inherit; }
 .subjects { display: flex; flex-wrap: wrap; gap: 10px; }
-.subjects a { padding: 10px 20px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+.subjects a { padding: 10px 20px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .subjects a:hover { border-color: var(--accent); color: var(--accent); }
 .steps { counter-reset: s; }
 .steps .card::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 32px; height: 32px;
-  border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; margin-bottom: 12px; }
+  border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; margin-bottom: 12px; }
 .ad { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--peach); border-color: transparent; }
-.ad .muted { color: #8a3b14; }
+.ad .muted { color: var(--peach-ink); }
 
 /* Direktori & profil */
 .directory { display: grid; grid-template-columns: 270px 1fr; gap: 22px; align-items: start; }
@@ -20,8 +20,8 @@
 .profile-cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
 .auth { padding: 40px 0; }
 .auth-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; }
-.auth-tabs a { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); }
-.auth-tabs a.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.auth-tabs a { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.auth-tabs a.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .auth-box { max-width: 420px; margin: 0 auto; display: grid; gap: 12px; }
 .auth-box h2, .auth-box p { margin: 0; }
 

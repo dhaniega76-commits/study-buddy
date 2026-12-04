@@ -1,0 +1,25 @@
+/* ===== Gerak: elemen "meregang" saat disentuh/ditunjuk ===== */
+.btn, .chip, .subjects a, .seg button, .pick, .mentor, .fav, .theme-btn, .auth-tabs a, .icon-btn, .wk-cell, .buddy-card, .mini li, .tile, .panel, .card {
+  transition: transform .45s var(--spring), box-shadow .3s ease, background-color .3s ease, color .3s ease, border-color .3s ease;
+}
+@media (hover: hover) {
+  .btn:not(:disabled):hover, .subjects a:hover, .pick:not(:disabled):hover, .mentor:hover, .fav:hover, .theme-btn:hover, .auth-tabs a:hover { transform: scale(1.05, 1.03); }
+  .chip:hover { transform: scale(1.08, 1.04); }
+  .wk-cell:not(:disabled):not(.empty):hover { transform: scale(1.14, 1.1); box-shadow: 0 4px 14px rgba(0, 0, 0, .14); z-index: 2; }
+  .buddy-card:hover, .tile:hover { transform: translateY(-4px) scale(1.015); box-shadow: 0 14px 30px rgba(20, 22, 60, .12); }
+  .mini li:hover { transform: scaleX(1.02); transform-origin: left center; }
+  .dash-side nav button { transition: transform .45s var(--spring), background-color .25s; transform-origin: left center; }
+  .dash-side nav button:hover { transform: scaleX(1.06); }
+}
+/* tekan: memipih lalu memanjang kembali */
+.btn:not(:disabled):active, .pick:not(:disabled):active, .mentor:active, .subjects a:active, .chip:active, .fav:active, .seg button:active { transform: scale(.95, 1.06); }
+.wk-cell:not(:disabled):not(.empty):active { transform: scale(.92, 1.12); }
+.dash-side nav button:active { transform: scaleX(.97); }
+.btn:disabled { transform: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.card, .panel, .hero > *, .step { animation: rise .55s var(--spring) both; }
+.grid > *:nth-child(2), .tiles > *:nth-child(2) { animation-delay: .05s; }
+.grid > *:nth-child(3), .tiles > *:nth-child(3) { animation-delay: .1s; }
+.grid > *:nth-child(4), .tiles > *:nth-child(4) { animation-delay: .15s; }
+body, .navbar, .input { transition: background-color .6s ease, color .6s ease; }

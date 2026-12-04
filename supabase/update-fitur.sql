@@ -3,7 +3,7 @@
 
 -- 1) Ubah jadwal: pesanan pindah ke slot kosong lain dan kembali "pending"
 create or replace function reschedule_booking(p_booking uuid, p_slot uuid) returns void
-language plpgsql security definer as $$
+language plpgsql security definer set search_path = public as $$
 declare b bookings%rowtype;
 begin
   select * into b from bookings where id = p_booking and student_id = auth.uid();
@@ -16,7 +16,7 @@ begin
 end $$;
 
 -- 2) Notifikasi otomatis
-create or replace function notify_booking() returns trigger language plpgsql security definer as $$
+create or replace function notify_booking() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if tg_op = 'INSERT' then
     insert into notifications (user_id, message) values (new.buddy_id, 'Ada permintaan sesi baru.');
@@ -29,7 +29,7 @@ drop trigger if exists booking_notify on bookings;
 create trigger booking_notify after insert or update of status on bookings for each row execute function notify_booking();
 
 -- 3) Rating rata-rata & jumlah sesi otomatis
-create or replace function refresh_rating() returns trigger language plpgsql security definer as $$
+create or replace function refresh_rating() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   update buddy_profiles set rating = coalesce((select round(avg(rating)::numeric, 1) from reviews where buddy_id = new.buddy_id), 0)
   where id = new.buddy_id;
@@ -38,7 +38,7 @@ end $$;
 drop trigger if exists review_rating on reviews;
 create trigger review_rating after insert on reviews for each row execute function refresh_rating();
 
-create or replace function count_session() returns trigger language plpgsql security definer as $$
+create or replace function count_session() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if new.status = 'done' and old.status is distinct from 'done' then
     update buddy_profiles set sessions = sessions + 1 where id = new.buddy_id;
