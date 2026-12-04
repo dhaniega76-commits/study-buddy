@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useAsync } from '../../hooks/useAsync'
-import { getAdminStats, getBookings, setBookingStatus, getBuddies, setBuddyField, getAllAds, saveAd, setAdActive, deleteAd, getProfiles, setUserRole } from '../../lib/api'
+import { getAdminStats, getBookings, setBookingStatus, getBuddies, setApproval, setBuddyField, getAllAds, saveAd, setAdActive, deleteAd, getProfiles, setUserRole } from '../../lib/api'
 import { downloadCsv } from '../../lib/csv'
 import { weekly } from '../../lib/stats'
 import { fmtDate } from '../../lib/constants'
+import StatusBadge from '../../components/StatusBadge.jsx'
 import { rupiah } from '../../lib/constants'
 import DashboardShell from '../../components/dash/DashboardShell.jsx'
 import { Panel, Greeting, StatTile, BarChart, Ring, MiniList, statusRings } from '../../components/dash/widgets.jsx'
@@ -14,6 +15,7 @@ import ScheduleManager from '../../components/ScheduleManager.jsx'
 const TABS = [
   { key: 'home', label: 'Ringkasan', icon: 'home' },
   { key: 'pesan', label: 'Pemesanan', icon: 'list' },
+  { key: 'setuju', label: 'Persetujuan', icon: 'inbox' },
   { key: 'jadwal', label: 'Jadwal', icon: 'calendar' },
   { key: 'buddy', label: 'Study Buddy', icon: 'user' },
   { key: 'orang', label: 'Pengguna', icon: 'users' },
@@ -25,12 +27,16 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState('home')
   const { data: s } = useAsync(getAdminStats)
   const { data, reload } = useAsync(() => getBookings('admin'))
-  const { data: buddies, reload: reloadBuddies } = useAsync(getBuddies)
+  const { data: buddies, reload: reloadBuddies } = useAsync(() => getBuddies(true))
   const { data: ads, reload: reloadAds } = useAsync(getAllAds)
   const [ad, setAd] = useState({ title: '', body: '' })
   const { data: people, reload: reloadPeople } = useAsync(getProfiles)
   const [target, setTarget] = useState('')
   const rows = data || []
+  const waiting = (buddies || []).filter((b) => b.approval === 'pending')
+  const approved = (buddies || []).filter((b) => b.approval === 'approved')
+  const tabs = TABS.map((t) => (t.key === 'setuju' ? { ...t, badge: waiting.length || '' } : t))
+  const decide = async (id, st) => { await setApproval(id, st); reloadBuddies() }
   const act = async (id, st) => { await setBookingStatus(id, st); reload() }
   const toggle = async (b) => { await setBuddyField(b.id, { available: !b.available }); reloadBuddies() }
   const editPrice = async (b) => {
@@ -46,10 +52,10 @@ export default function AdminDashboard() {
   const top = [...(buddies || [])].sort((a, b) => b.sessions - a.sessions).slice(0, 5)
 
   return (
-    <DashboardShell role="admin" roleLabel="Admin" tabs={TABS} active={tab} onTab={setTab}>
+    <DashboardShell role="admin" roleLabel="Admin" tabs={tabs} active={tab} onTab={setTab}>
       {tab === 'home' && s && <>
-        <Greeting title="Ringkasan platform" text={`${s.pending} pemesanan menunggu konfirmasi.`}
-          action={<button className="btn sm" onClick={() => setTab('pesan')}>Kelola pemesanan</button>} />
+        <Greeting title="Ringkasan platform" text={`${waiting.length} Study Buddy menunggu persetujuan · ${s.pending} pemesanan menunggu konfirmasi.`}
+          action={<button className="btn sm" onClick={() => setTab(waiting.length ? 'setuju' : 'pesan')}>{waiting.length ? 'Tinjau pendaftar' : 'Kelola pemesanan'}</button>} />
         <div className="tiles">
           <StatTile label="Pengguna" value={s.users} />
           <StatTile label="Study Buddy" value={s.buddies} />
@@ -71,13 +77,28 @@ export default function AdminDashboard() {
       </>}
       {tab === 'pesan' && <Panel><div className="table-wrap"><BookingTable rows={rows}
         actions={(b) => b.status === 'pending' && <button className="btn sm danger" onClick={() => act(b.id, 'cancelled')}>Batalkan</button>} /></div></Panel>}
+      {tab === 'setuju' && <>
+        <Panel title="Menunggu persetujuan">
+          <MiniList empty="Tidak ada pendaftar baru." items={waiting.map((b) => ({ id: b.id, title: b.name || '(tanpa nama)',
+            sub: `${b.email || 'tanpa email'} · ${b.subjects?.join(', ') || 'belum ada mapel'}${b.created_at ? ' · daftar ' + fmtDate(b.created_at) : ''}`,
+            right: <><button className="btn sm" onClick={() => decide(b.id, 'approved')}>Setujui</button>
+              <button className="btn sm danger" onClick={() => decide(b.id, 'rejected')}>Tolak</button></> }))} />
+        </Panel>
+        <Panel title="Sudah diputuskan">
+          <MiniList empty="Belum ada keputusan." items={(buddies || []).filter((b) => b.approval !== 'pending').map((b) => ({ id: b.id, title: b.name, sub: b.email || b.education,
+            right: <><StatusBadge status={b.approval === 'approved' ? 'confirmed' : 'rejected'} />
+              {b.approval === 'approved'
+                ? <button className="btn sm ghost" onClick={() => decide(b.id, 'rejected')}>Cabut</button>
+                : <button className="btn sm" onClick={() => decide(b.id, 'approved')}>Setujui</button>}</> }))} />
+        </Panel>
+      </>}
       {tab === 'jadwal' && <>
         <Panel title="Atur jadwal kosong Study Buddy">
-          <select className="input" style={{ maxWidth: 340 }} value={target || buddies?.[0]?.id || ''} onChange={(e) => setTarget(e.target.value)}>
-            {(buddies || []).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          <select className="input" style={{ maxWidth: 340 }} value={target || approved[0]?.id || ''} onChange={(e) => setTarget(e.target.value)}>
+            {approved.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
         </Panel>
-        {(target || buddies?.[0]?.id) && <ScheduleManager key={target || buddies[0].id} buddyId={target || buddies[0].id} isAdmin />}
+        {(target || approved[0]?.id) && <ScheduleManager key={target || approved[0].id} buddyId={target || approved[0].id} isAdmin />}
       </>}
       {tab === 'orang' && <Panel title="Akun pengguna"><div className="table-wrap"><table>
         <thead><tr><th>Nama</th><th>Peran</th></tr></thead>
@@ -88,8 +109,9 @@ export default function AdminDashboard() {
       </table></div></Panel>}
       {tab === 'buddy' && <Panel title="Tambah Study Buddy"><AddBuddyForm onDone={reloadBuddies} /></Panel>}
       {tab === 'buddy' && <Panel title="Manajemen profil Study Buddy"><div className="table-wrap"><table>
-        <thead><tr><th>Nama</th><th>Tarif</th><th>Rating</th><th>Status</th><th /></tr></thead>
+        <thead><tr><th>Nama</th><th>Tarif</th><th>Rating</th><th>Persetujuan</th><th>Status</th><th /></tr></thead>
         <tbody>{(buddies || []).map((b) => <tr key={b.id}><td>{b.name}</td><td>{rupiah(b.price)}</td><td>{b.rating}</td>
+          <td>{b.approval === 'approved' ? 'Disetujui' : b.approval === 'rejected' ? 'Ditolak' : 'Menunggu'}</td>
           <td>{b.available ? 'Aktif' : 'Nonaktif'}</td>
           <td className="row"><button className="btn sm ghost" onClick={() => editPrice(b)}>Ubah tarif</button>
             <button className="btn sm ghost" onClick={() => toggle(b)}>{b.available ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>)}</tbody>

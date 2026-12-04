@@ -1,0 +1,33 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
+
+// Ditampilkan kepada Study Buddy yang belum disetujui admin (atau ditolak)
+export default function PendingApproval({ status }) {
+  const { user, signOut, refresh } = useAuth()
+  const [checked, setChecked] = useState(false)
+  const rejected = status === 'rejected'
+  return (
+    <main className="container pending">
+      <div className="row spread" style={{ marginBottom: 24 }}>
+        <Link to="/" className="logo">study<i>buddy</i></Link>
+        <ThemeToggle />
+      </div>
+      <div className="card pending-box">
+        <span className={`badge ${rejected ? 'booked' : 'pending'}`}>{rejected ? 'Ditolak' : 'Menunggu persetujuan'}</span>
+        <h2>{rejected ? 'Pendaftaran Study Buddy belum disetujui' : 'Akunmu sedang ditinjau admin'}</h2>
+        <p className="muted">
+          {rejected
+            ? 'Admin belum dapat menyetujui akun ini. Hubungi admin Study Buddy bila ada kekeliruan.'
+            : `Halo ${user?.name || ''}! Study Buddy baru perlu disetujui admin sebelum dapat membuka jadwal dan menerima pesanan. Kamu akan mendapat notifikasi setelah disetujui.`}
+        </p>
+        <div className="row">
+          <button className="btn" onClick={async () => { await refresh(); setChecked(true) }}>Cek status</button>
+          <button className="btn ghost" onClick={signOut}>Keluar</button>
+        </div>
+        {checked && <p className="muted" style={{ margin: 0 }}>Status terbaru: belum ada perubahan.</p>}
+      </div>
+    </main>
+  )
+}

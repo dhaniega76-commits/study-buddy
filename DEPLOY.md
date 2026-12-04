@@ -34,3 +34,16 @@ Mode demo: satu klik masuk. Dengan Supabase: login memakai akun, dan peran diamb
 
 ## Setelah pakai Supabase
 Di Supabase > Authentication > URL Configuration, isi **Site URL** dengan link `.pages.dev` kamu.
+
+## Login dengan Google (sekali setup)
+1. **Google Cloud Console** (console.cloud.google.com): buat/pilih project, atur **Google Auth Platform / OAuth consent screen** (User type: External).
+2. **Credentials, Create credentials, OAuth client ID, Web application**.
+   - *Authorized JavaScript origins*: link situsmu, mis. `https://study-buddy.xxx.workers.dev`
+   - *Authorized redirect URIs*: `https://dwuhncmsyscpwsqbmbbu.supabase.co/auth/v1/callback`
+     (salin persis dari Supabase: Authentication, Sign In / Providers, Google).
+   - Simpan **Client ID** dan **Client secret**.
+3. **Supabase**: Authentication, Sign In / Providers, **Google**, aktifkan, tempel Client ID & Secret, Save.
+4. **Supabase**: Authentication, **URL Configuration**:
+   - *Site URL*: link situsmu
+   - *Redirect URLs*: tambahkan `https://link-situsmu/**`
+5. Jalankan `supabase/update-fitur-3.sql` di SQL Editor (persetujuan Study Buddy).

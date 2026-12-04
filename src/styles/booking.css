@@ -63,3 +63,13 @@
 .fav { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .fav.on { color: var(--danger); border-color: var(--danger); }
 .theme-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: .8rem; color: var(--muted); border: 1px solid var(--line); background: var(--surface); }
+
+/* ===== Login Google & persetujuan ===== */
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.google-btn:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.nav-badge { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--peach); color: var(--peach-ink); font-size: .72rem; font-weight: 700; text-align: center; line-height: 20px; }
+.pending { padding: 40px 0; max-width: 560px; }
+.pending-box { display: grid; gap: 14px; justify-items: start; padding: 28px; }
+.pending-box h2, .pending-box p { margin: 0; }

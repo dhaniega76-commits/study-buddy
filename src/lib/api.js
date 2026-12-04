@@ -4,15 +4,27 @@ import { createClient } from '@supabase/supabase-js'
 import { supabase, isDemo, supabaseUrl, supabaseKey } from './supabase'
 import { DEMO_BUDDIES, DEMO_BOOKINGS, DEMO_NOTIFS, DEMO_REVIEWS, DEMO_PROFILES, makeDemoSlots } from '../data/demo'
 
-const flat = (b) => ({ ...b, name: b.profiles?.full_name, avatar: b.profiles?.avatar_url })
+const flat = (b) => ({ ...b, name: b.profiles?.full_name, avatar: b.profiles?.avatar_url, email: b.profiles?.email ?? b.email, created_at: b.profiles?.created_at ?? b.created_at })
 const ok = ({ data, error }) => { if (error) throw error; return data }
 const BUDDY_SELECT = '*, profiles(full_name, avatar_url)'
+const BUDDY_SELECT_ADMIN = '*, profiles(full_name, avatar_url, email, created_at)'
 const HOUR = 3600e3
 
 /* ---------- Study Buddy ---------- */
-export async function getBuddies() {
-  if (isDemo) return DEMO_BUDDIES.map((b) => ({ ...b }))
-  return ok(await supabase.from('buddy_profiles').select(BUDDY_SELECT)).map(flat)
+// Publik: hanya Study Buddy yang sudah disetujui. all=true (admin): semua status.
+export async function getBuddies(all = false) {
+  if (isDemo) return DEMO_BUDDIES.filter((b) => all || b.approval === 'approved').map((b) => ({ ...b }))
+  let q = supabase.from('buddy_profiles').select(all ? BUDDY_SELECT_ADMIN : BUDDY_SELECT)
+  if (!all) q = q.eq('approval', 'approved')
+  let res = await q
+  if (res.error) { // skema lama (kolom approval/email belum ada): ambil tanpa filter
+    res = await supabase.from('buddy_profiles').select(BUDDY_SELECT)
+  }
+  return ok(res).map(flat)
+}
+export async function setApproval(id, approval) {
+  if (isDemo) { const b = DEMO_BUDDIES.find((x) => x.id === id); if (b) b.approval = approval; return }
+  ok(await supabase.from('buddy_profiles').update({ approval }).eq('id', id))
 }
 export async function getBuddy(id) {
   if (isDemo) return { ...DEMO_BUDDIES.find((b) => b.id === id) }
@@ -26,16 +38,17 @@ export async function setBuddyField(id, patch) {
 export async function createBuddy(f) {
   if (isDemo) {
     DEMO_BUDDIES.push({ id: 'b' + Date.now(), name: f.name, education: f.education, bio: f.bio, subjects: f.subjects,
-      levels: f.levels, methods: f.methods, price: f.price, rating: 0, sessions: 0, available: true })
+      levels: f.levels, methods: f.methods, price: f.price, rating: 0, sessions: 0, available: true, approval: 'approved' })
     return
   }
   const temp = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
   const { data, error } = await temp.auth.signUp({ email: f.email, password: f.password, options: { data: { full_name: f.name, role: 'buddy' } } })
   if (error) throw error
   if (!data.user || data.user.identities?.length === 0) throw new Error('Email sudah terdaftar.')
-  ok(await supabase.from('buddy_profiles').update({
-    education: f.education, bio: f.bio, subjects: f.subjects, levels: f.levels, methods: f.methods, price: f.price,
-  }).eq('id', data.user.id))
+  const patch = { education: f.education, bio: f.bio, subjects: f.subjects, levels: f.levels, methods: f.methods, price: f.price }
+  let res = await supabase.from('buddy_profiles').update({ ...patch, approval: 'approved' }).eq('id', data.user.id) // dibuat admin = langsung disetujui
+  if (res.error) res = await supabase.from('buddy_profiles').update(patch).eq('id', data.user.id) // skema lama tanpa kolom approval
+  ok(res)
 }
 
 /* ---------- Jadwal (slot) ---------- */

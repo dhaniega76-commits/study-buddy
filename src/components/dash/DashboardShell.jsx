@@ -18,7 +18,7 @@ export default function DashboardShell({ role, roleLabel, tabs, active, onTab, c
         <nav>
           {tabs.map((t) => (
             <button key={t.key} className={t.key === active ? 'active' : ''} onClick={() => onTab(t.key)}>
-              <Icon name={t.icon} /> {t.label}
+              <Icon name={t.icon} /> {t.label}{t.badge ? <span className="nav-badge">{t.badge}</span> : null}
             </button>
           ))}
         </nav>
