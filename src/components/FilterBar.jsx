@@ -1,4 +1,4 @@
-import { SUBJECTS, LEVELS, METHODS, SORTS } from '../lib/constants'
+import { SUBJECTS, LEVELS, SORTS } from '../lib/constants'
 
 // Semua filter direktori. `value` = objek filter, `onChange` menerima objek baru.
 export default function FilterBar({ value, onChange }) {
@@ -9,9 +9,9 @@ export default function FilterBar({ value, onChange }) {
       <input className="input" placeholder="Cari nama…" value={value.q} onChange={set('q')} />
       <select className="input" value={value.subject} onChange={set('subject')}><option value="">Semua mata pelajaran</option>{opt(SUBJECTS)}</select>
       <select className="input" value={value.level} onChange={set('level')}><option value="">Semua jenjang</option>{opt(LEVELS)}</select>
-      <select className="input" value={value.method} onChange={set('method')}><option value="">Online / offline</option>{opt(METHODS)}</select>
+      <select className="input" value={value.method} onChange={set('method')}><option value="">Semua jenis layanan</option><option value="online">Online service</option><option value="offline">Offline service</option><option value="accountability">One-on-one accountability</option></select>
       <select className="input" value={value.maxPrice} onChange={set('maxPrice')}>
-        <option value="">Harga berapa saja</option><option value="50000">Maks Rp50.000</option><option value="75000">Maks Rp75.000</option><option value="100000">Maks Rp100.000</option>
+        <option value="">Harga mulai berapa saja</option><option value="30000">Mulai maks Rp30.000</option><option value="60000">Mulai maks Rp60.000</option><option value="80000">Mulai maks Rp80.000</option>
       </select>
       <select className="input" value={value.minRating} onChange={set('minRating')}>
         <option value="">Rating berapa saja</option><option value="4">4.0+</option><option value="4.5">4.5+</option><option value="4.8">4.8+</option>

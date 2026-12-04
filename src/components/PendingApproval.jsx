@@ -9,7 +9,7 @@ export default function PendingApproval({ status }) {
   const [checked, setChecked] = useState(false)
   const rejected = status === 'rejected'
   return (
-    <main className="container pending">
+    <main className="container pending-page">
       <div className="row spread" style={{ marginBottom: 24 }}>
         <Link to="/" className="logo">study<i>buddy</i></Link>
         <ThemeToggle />

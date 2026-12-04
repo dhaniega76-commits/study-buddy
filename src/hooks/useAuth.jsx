@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
 
     if (error || !data?.role) {
       setUser(null)
-      setAuthError(error ? `Profil gagal dibaca: ${error.message}` : 'Akun ini belum punya baris di tabel profiles (lihat supabase/fix-roles.sql).')
+      setAuthError(error ? (error.code === '42501' ? 'Izin tabel belum diberikan di Supabase. Jalankan supabase/fix-grants.sql di SQL Editor.' : `Profil gagal dibaca: ${error.message}`) : 'Akun ini belum punya baris di tabel profiles (lihat supabase/fix-roles.sql).')
       return setLoading(false)
     }
     let approval = 'approved'
@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
       approval = r.error ? 'approved' : r.data?.approval || 'pending' // kolom belum ada = skema lama, anggap disetujui
     }
     setAuthError('')
-    setUser({ id, name: data.full_name || session.user.email, role: data.role, approval, whatsapp: data.whatsapp || '' })
+    setUser({ id, name: data.full_name || session.user.email, role: data.role, approval, whatsapp: data.whatsapp || '', school: data.school || '', level: data.level || '', major: data.major || '', bio: data.bio || '', goal: data.goal || '', interests: data.interests || [], avatar_url: data.avatar_url || '' })
     setLoading(false)
   }
 

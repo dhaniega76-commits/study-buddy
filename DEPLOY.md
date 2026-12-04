@@ -39,7 +39,7 @@ Di Supabase > Authentication > URL Configuration, isi **Site URL** dengan link `
 1. **Google Cloud Console** (console.cloud.google.com): buat/pilih project, atur **Google Auth Platform / OAuth consent screen** (User type: External).
 2. **Credentials, Create credentials, OAuth client ID, Web application**.
    - *Authorized JavaScript origins*: link situsmu, mis. `https://study-buddy.xxx.workers.dev`
-   - *Authorized redirect URIs*: `https://dwuhncmsyscpwsqbmbbu.supabase.co/auth/v1/callback`
+   - *Authorized redirect URIs*: `https://<ID-PROJECT-SUPABASE>.supabase.co/auth/v1/callback`
      (salin persis dari Supabase: Authentication, Sign In / Providers, Google).
    - Simpan **Client ID** dan **Client secret**.
 3. **Supabase**: Authentication, Sign In / Providers, **Google**, aktifkan, tempel Client ID & Secret, Save.

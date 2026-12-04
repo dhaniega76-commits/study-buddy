@@ -10,8 +10,9 @@ export const DEMO_BUDDIES = [
   { id: 'b8', name: 'Yoga Prasetyo', email: 'yoga.p@gmail.com', created_at: new Date(Date.now() - 2 * 864e5).toISOString(), education: 'Fisika, Universitas Negeri Malang', bio: 'Fisika SMA dan olimpiade.', subjects: ['Fisika', 'Matematika'], levels: ['SMA'], price: 50000, methods: ['online', 'offline'], rating: 0, sessions: 0, available: true, approval: 'pending' },
 ]
 
-// Jadwal contoh: 3 minggu ke depan, jam 8–20, status bervariasi per Study Buddy
-export function makeDemoSlots(seed = 'x') {
+// Jadwal contoh: 3 minggu ke depan, jam 8–20. Slot terisi/menunggu membawa info mapel, layanan, dan nama student (untuk tooltip).
+const NAMES = ['Ayu Lestari', 'Budi Hartono', 'Citra Dewi', 'Dina Putri', 'Eko Saputra', 'Fajar Nugroho', 'Gita Ananda']
+export function makeDemoSlots(seed = 'x', subjects = ['Matematika']) {
   const n = [...String(seed)].reduce((a, c) => a + c.charCodeAt(0), 0)
   const out = []
   for (let d = 0; d < 21; d++) {
@@ -19,7 +20,13 @@ export function makeDemoSlots(seed = 'x') {
       const k = (d * 3 + h + n) % 7
       if (k > 4) continue
       const t = new Date(); t.setDate(t.getDate() + d); t.setHours(h, 0, 0, 0)
-      out.push({ id: `s-${seed}-${d}-${h}`, starts_at: t.toISOString(), status: k === 0 ? 'booked' : k === 1 ? 'pending' : 'available' })
+      const slot = { id: `s-${seed}-${d}-${h}`, starts_at: t.toISOString(), status: k === 0 ? 'booked' : k === 1 ? 'pending' : 'available' }
+      if (k <= 1) {
+        const svc = ['online', 'offline', 'accountability'][(d + h) % 3]
+        slot.subject = subjects[(d + h) % subjects.length]; slot.service = svc
+        slot.students = svc === 'accountability' ? [NAMES[(d + h) % 7]] : [NAMES[(d + h) % 7], NAMES[(d + h + 3) % 7]].slice(0, 1 + ((d + h) % 2))
+      }
+      out.push(slot)
     }
   }
   return out
@@ -27,7 +34,7 @@ export function makeDemoSlots(seed = 'x') {
 
 const day = (n, h) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, 0, 0, 0); return d.toISOString() }
 const bk = (id, status, n, h, price, who, buddy, buddyId, method = 'online', note = '') => ({
-  id, status, method, note, slot: { starts_at: day(n, h) }, student: { full_name: who },
+  id, status, method, note, service: method === 'offline' ? 'offline' : 'online', subject: 'Matematika', total_price: price, participants: 1, package_sessions: 1, slot: { starts_at: day(n, h) }, student: { full_name: who },
   buddy: { price, profiles: { full_name: buddy } }, buddy_id: buddyId,
 })
 export const DEMO_BOOKINGS = [
@@ -55,4 +62,20 @@ export const DEMO_PROFILES = [
   { id: 'u1', full_name: 'Ayu Lestari', role: 'student' }, { id: 'u2', full_name: 'Budi Hartono', role: 'student' },
   { id: 'b1', full_name: 'Raka Pratama', role: 'buddy' }, { id: 'b2', full_name: 'Salsa Nurhaliza', role: 'buddy' },
   { id: 'a1', full_name: 'Admin', role: 'admin' },
+]
+
+export const DEMO_PRODUCTS = [
+  { id: 'p1', name: 'Template Jadwal Belajar Mingguan', description: 'Jadwal 7 hari dengan blok waktu fokus, istirahat, dan evaluasi. Siap cetak A4.', price: 15000, active: true, file_url: '' },
+  { id: 'p2', name: 'Planner Semester', description: 'Perencana satu semester: target mata kuliah, deadline tugas, dan jadwal ujian.', price: 15000, active: true, file_url: '' },
+  { id: 'p3', name: 'Tracker Produktivitas Harian', description: 'Lacak jam belajar, mood, dan kebiasaan harian dalam satu lembar.', price: 15000, active: true, file_url: '' },
+]
+export const DEMO_ORDERS = [
+  { id: 'o1', status: 'paid', price: 15000, created_at: new Date(Date.now() - 3 * 864e5).toISOString(), product: { id: 'p1', name: 'Template Jadwal Belajar Mingguan' }, student: { full_name: 'Ayu Lestari' } },
+  { id: 'o2', status: 'pending', price: 15000, created_at: new Date(Date.now() - 864e5).toISOString(), product: { id: 'p3', name: 'Tracker Produktivitas Harian' }, student: { full_name: 'Budi Hartono' } },
+]
+const at = (n, h) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, 0, 0, 0); return d.toISOString() }
+export const DEMO_PEERS = [
+  { id: 'ps1', service: 'online', subject: 'Kalkulus', starts_at: at(1, 19), capacity: 3, location: 'Google Meet (tautan dibagikan ke peserta)', note: 'Latihan soal limit & turunan', creator: { full_name: 'Citra Dewi' }, members: [{ student_id: 'x1', name: 'Citra Dewi' }, { student_id: 'x2', name: 'Eko Saputra' }] },
+  { id: 'ps2', service: 'offline', subject: 'Akuntansi', starts_at: at(2, 15), capacity: 2, location: 'Kafe Kopi Kenangan, Jl. Veteran', note: 'Belajar laporan keuangan bareng', creator: { full_name: 'Dina Putri' }, members: [{ student_id: 'x3', name: 'Dina Putri' }] },
+  { id: 'ps3', service: 'online', subject: 'Statistika', starts_at: at(3, 20), capacity: 2, location: 'Google Meet (tautan dibagikan ke peserta)', note: '', creator: { full_name: 'Fajar Nugroho' }, members: [{ student_id: 'x4', name: 'Fajar Nugroho' }] },
 ]

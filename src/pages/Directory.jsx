@@ -5,6 +5,7 @@ import { useAsync } from '../hooks/useAsync'
 import { filterBuddies } from '../lib/filterBuddies'
 import FilterBar from '../components/FilterBar.jsx'
 import BuddyCard from '../components/BuddyCard.jsx'
+import { useServices } from '../hooks/useServices'
 
 export default function Directory() {
   const [params] = useSearchParams()
@@ -13,7 +14,8 @@ export default function Directory() {
     maxPrice: '', minRating: '', sort: 'rating', onlyAvailable: false,
   })
   const { data, loading } = useAsync(getBuddies)
-  const list = filterBuddies(data || [], filters)
+  const services = useServices()
+  const list = filterBuddies(data || [], filters, services)
 
   return (
     <main className="container section">

@@ -20,7 +20,7 @@ export default function Hero() {
         </form>
       </div>
       <div className="card hero-panel" aria-label="Contoh jadwal">
-        <SlotCalendar slots={slots} days={5} startToday hourFrom={8} hourTo={17} showNav={false} maxHeight={330} />
+        <SlotCalendar slots={slots} days={5} startToday hourFrom={9} hourTo={17} showNav={false} compact />
       </div>
     </section>
   )

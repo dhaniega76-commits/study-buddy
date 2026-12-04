@@ -1,31 +1,50 @@
 /* ===== Kalender mingguan 24 jam ===== */
 .cal-bar { margin-bottom: 12px; gap: 10px; }
 .cal-range { font-size: .85rem; }
-.wk { overflow: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overscroll-behavior: contain; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--muted); }
+.lgd { display: inline-flex; align-items: center; gap: 6px; }
+.lgd::before { content: ''; width: 10px; height: 10px; border-radius: 4px; background: currentColor; }
+.lgd.available::before { background: var(--ok); } .lgd.pending::before { background: var(--warn); }
+.lgd.booked::before { background: var(--muted); opacity: .5; } .lgd.mine::before { background: var(--accent); }
+.wk { overflow: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .wk-grid { display: grid; min-width: min-content; }
 .wk-corner, .wk-day { position: sticky; top: 0; z-index: 3; background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 4px; text-align: center; }
 .wk-corner { left: 0; z-index: 5; }
-.wk-day { display: grid; line-height: 1.25; font-size: .76rem; color: var(--muted); border-left: 1px solid var(--line); }
+.wk-day { display: grid; line-height: 1.25; font-size: .74rem; color: var(--muted); }
 .wk-day b { color: var(--ink); font-size: .85rem; }
 .wk-day.today b { color: var(--accent); }
-.wk-time { position: sticky; left: 0; z-index: 2; background: var(--surface); height: 38px; padding: 0 8px; display: flex; align-items: center;
-  font-size: .72rem; color: var(--muted); white-space: nowrap; border-bottom: 1px solid var(--line); }
-.wk-slot { height: 38px; padding: 3px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); display: grid; position: relative; }
+.wk-day.today { box-shadow: inset 0 -2px 0 var(--accent); }
+.wk-time { position: sticky; left: 0; z-index: 2; background: var(--surface); height: 40px; padding: 0 10px 0 6px; display: flex; align-items: center; justify-content: flex-end;
+  font-size: .7rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wk-slot { height: 40px; padding: 3px; border-top: 1px solid var(--line); display: grid; position: relative; min-width: 0; }
 .wk-slot:hover { z-index: 2; }
-.wk-cell { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; border-radius: 9px; font-size: .7rem; border: 1px solid transparent; cursor: pointer; }
+.wk-cell { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; height: 100%; padding: 0 6px; border-radius: 8px; font-size: .7rem; font-weight: 600;
+  line-height: 32px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid transparent; cursor: pointer; }
 .wk-cell.empty { cursor: default; }
 .wk-cell.open { color: transparent; }
 .wk-cell.open:hover { color: var(--accent); border: 1px dashed var(--accent); }
 .wk-cell.open:hover::before { content: '+ '; }
-.wk-cell.available { background: color-mix(in srgb, var(--ok) 16%, var(--surface)); color: var(--ok); border-color: var(--ok); font-weight: 700; }
-.wk-cell.pending { background: color-mix(in srgb, var(--warn) 10%, var(--surface)); color: var(--warn); border: 1px dashed var(--warn); }
-.wk-cell.booked { background: var(--line); color: var(--muted); }
+.wk-cell.available { background: color-mix(in srgb, var(--ok) 15%, var(--surface)); color: var(--ok); }
+.wk-cell.pending { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); color: var(--warn); border: 1px dashed var(--warn); }
+.wk-cell.booked { background: color-mix(in srgb, var(--muted) 16%, var(--surface)); color: var(--muted); }
+.wk-cell.mine { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent); }
 .wk-cell.selected { background: var(--ok); color: #fff; }
 .wk-cell.past { opacity: .4; }
-.wk-cell:disabled { cursor: default; }
-.slots-day { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0; padding: 6px; }
+.wk-cell[aria-disabled='true'] { cursor: default; }
+.slots-day { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding: 6px; }
 .wk-slot.day-view { height: 46px; border: 0; }
-.slots-day .wk-cell { font-size: .8rem; }
+.slots-day .wk-cell { font-size: .8rem; line-height: 38px; }
+.compact .wk { max-height: none; }
+.compact .wk-cell { font-size: .66rem; padding: 0 3px; }
+.compact .wk-time { padding-right: 6px; }
+
+/* tooltip jadwal */
+.tip { position: fixed; z-index: 1000; width: max-content; max-width: 260px; padding: 10px 12px; border-radius: 12px; background: var(--ink); color: var(--bg);
+  font-size: .8rem; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); pointer-events: none; display: grid; gap: 4px; }
+.tip b { font-size: .82rem; }
+.tip p { margin: 0; display: grid; grid-template-columns: 54px 1fr; gap: 6px; max-width: none; }
+.tip p span { opacity: .6; }
+.tip p.muted { display: block; color: inherit; opacity: .75; }
 
 /* ===== Wizard booking ===== */
 .wizard { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
@@ -70,6 +89,35 @@
 .divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .nav-badge { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--peach); color: var(--peach-ink); font-size: .72rem; font-weight: 700; text-align: center; line-height: 20px; }
-.pending { padding: 40px 0; max-width: 560px; }
+.pending-page { padding: 40px 0; max-width: 560px; }
 .pending-box { display: grid; gap: 14px; justify-items: start; padding: 28px; }
 .pending-box h2, .pending-box p { margin: 0; }
+
+/* ===== Kartu layanan & sesi peer ===== */
+.svc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.svc { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 6px; align-content: start; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); transition: transform .45s var(--spring), border-color .2s, background-color .2s; }
+.svc b { font-family: var(--font-head); font-size: 1rem; }
+.svc-price { color: var(--accent); font-weight: 700; font-size: .88rem; }
+.svc small { color: var(--muted); line-height: 1.4; }
+.svc em { font-style: normal; font-size: .78rem; color: var(--muted); }
+.svc.on { border-color: var(--accent); background: var(--accent-soft); }
+@media (hover: hover) { .svc:hover { transform: translateY(-3px) scale(1.015); border-color: var(--accent); } }
+.svc:active { transform: scale(.97, 1.03); }
+.peers { display: grid; gap: 10px; }
+.peer { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); transition: transform .45s var(--spring), border-color .2s; }
+.peer.on { border-color: var(--accent); background: var(--accent-soft); }
+@media (hover: hover) { .peer:hover { transform: scaleX(1.015); border-color: var(--accent); } }
+.summary dd.pre { white-space: pre-line; }
+@media (max-width: 700px) { .svc-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== Toko produk digital ===== */
+.product { display: flex; flex-direction: column; gap: 12px; }
+.cover { height: 130px; border-radius: var(--r-md); display: grid; place-items: center; color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--peach) 60%, var(--surface))); }
+
+/* ===== Profil publik Study Buddy ===== */
+.facts { display: grid; gap: 10px; margin: 14px 0 0; }
+.facts dt { font-size: .8rem; color: var(--muted); }
+.facts dd { margin: 0; }
+.svc-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.svc-row:last-child { border: 0; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }

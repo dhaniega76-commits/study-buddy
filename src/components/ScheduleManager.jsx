@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getSlots, addSlots, removeSlot, setSlotStatus } from '../lib/api'
 import { useAsync } from '../hooks/useAsync'
 import { fmtDate } from '../lib/constants'
+import { SERVICE_NAME } from '../lib/services'
 import SlotCalendar, { mondayOf } from './SlotCalendar.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
@@ -10,8 +11,8 @@ const hoursOpt = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => f
 
 // Pengelola jadwal kosong untuk satu Study Buddy (dipakai Study Buddy dan Admin).
 // - Klik kotak kosong = buka 1 jam.  - Klik slot = lihat/ubah.  - "Buka cepat" = buka banyak jam sekaligus.
-export default function ScheduleManager({ buddyId, isAdmin = false }) {
-  const { data: slots, reload } = useAsync(() => getSlots(buddyId), [buddyId])
+export default function ScheduleManager({ buddyId, tutor, isAdmin = false }) {
+  const { data: slots, reload } = useAsync(() => getSlots(buddyId, { withStudents: true }), [buddyId])
   const [selId, setSelId] = useState(null)
   const [days, setDays] = useState([0, 1, 2, 3, 4])
   const [from, setFrom] = useState(9)
@@ -37,8 +38,8 @@ export default function ScheduleManager({ buddyId, isAdmin = false }) {
     <div className="stack">
       <div className="panel">
         <div className="panel-head"><h3>Kalender jadwal</h3></div>
-        <p className="muted" style={{ marginTop: 0 }}>Klik kotak kosong (muncul tanda +) untuk membuka satu jam. Klik slot untuk melihat atau mengubahnya.</p>
-        <SlotCalendar slots={slots || []} pickAny selected={selId} onPick={(s) => setSelId(s.id)}
+        <p className="muted" style={{ marginTop: 0 }}>Klik kotak kosong (muncul tanda +) untuk membuka satu jam. Arahkan kursor ke slot terisi untuk melihat mapel, jenis layanan, dan nama student.</p>
+        <SlotCalendar slots={slots || []} pickAny tutor={tutor} selected={selId} onPick={(s) => setSelId(s.id)}
           onEmpty={(iso) => act(() => addSlots(buddyId, [iso]))} />
       </div>
       <div className="split">
@@ -60,6 +61,7 @@ export default function ScheduleManager({ buddyId, isAdmin = false }) {
           {!sel ? <p className="muted">Belum ada slot dipilih.</p> : (
             <div className="grid">
               <div className="row"><b>{fmtDate(sel.starts_at)}</b><StatusBadge status={sel.status} /></div>
+              {sel.subject && <p className="muted" style={{ margin: 0 }}>{sel.subject} · {SERVICE_NAME[sel.service] || sel.service}{sel.students?.length ? ` · ${sel.students.join(', ')}` : ''}</p>}
               {sel.status === 'available' && <div className="row">
                 <button className="btn sm danger" onClick={() => act(() => removeSlot(sel.id))}>Tutup jam ini</button>
                 <button className="btn sm ghost" onClick={() => act(() => setSlotStatus(sel.id, 'booked'))}>Tandai terisi</button></div>}

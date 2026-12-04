@@ -13,6 +13,7 @@ export default function Navbar() {
         <NavLink to="/">Beranda</NavLink>
         <NavLink to="/booking">Booking</NavLink>
         <NavLink to="/cari">Cari Teman Belajar</NavLink>
+        <NavLink to="/produk">Produk</NavLink>
         <a href="/#cara-kerja">Cara kerja</a>
       </nav>
       <div className="row">
