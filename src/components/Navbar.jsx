@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
+import Logo from './Logo.jsx'
 
 const HOME = { student: '/student', buddy: '/study-buddy', admin: '/admin' }
 
@@ -8,7 +9,7 @@ export default function Navbar() {
   const { user, signOut } = useAuth()
   return (
     <header className="navbar">
-      <Link to="/" className="logo">study<i>buddy</i></Link>
+      <Link to="/" className="logo" aria-label="imhere buddy — beranda"><Logo /></Link>
       <nav>
         <NavLink to="/">Beranda</NavLink>
         <NavLink to="/booking">Booking</NavLink>

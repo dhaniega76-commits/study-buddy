@@ -15,8 +15,12 @@
   border-radius: 999px; padding: 10px 14px 10px 22px; display: flex; align-items: center; justify-content: space-between; }
 .navbar nav { display: flex; gap: 22px; color: var(--muted); }
 .navbar nav a:hover, .navbar nav a.active { color: var(--ink); }
-.logo { font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; }
-.logo i { color: var(--accent); font-style: normal; }
+/* logo gambar: versi terang/gelap berganti mengikuti tema waktu */
+.logo { display: flex; align-items: center; }
+.logo-img { height: 32px; width: auto; display: block; }
+.logo-dark { display: none; }
+[data-theme='dark'] .logo-light { display: none; }
+[data-theme='dark'] .logo-dark { display: block; }
 .footer { padding: 40px 0; color: var(--muted); font-size: .9rem; }
 
 @media (max-width: 800px) {

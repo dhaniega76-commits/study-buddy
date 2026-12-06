@@ -60,6 +60,7 @@ export function applyTheme() {
   r.setProperty('--peach', p.peach); r.setProperty('--peach-ink', p.peachInk); r.setProperty('--night', p.night.toFixed(3))
   r.setProperty('--on-accent', p.night > 0.5 ? '#0d1020' : '#ffffff')
   r.colorScheme = p.night > 0.5 ? 'dark' : 'light'
+  document.documentElement.dataset.theme = p.night > 0.5 ? 'dark' : 'light'
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', p.bg)
 }
 export function setMode(m) {

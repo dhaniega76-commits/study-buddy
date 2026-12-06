@@ -1,5 +1,7 @@
 import { pct } from '../../lib/stats'
 import { WEEK_LABELS } from '../../lib/stats'
+import Icon from './Icon.jsx'
+import MiniScene from './MiniScene.jsx'
 
 export function Panel({ title, action, children, className = '' }) {
   return (
@@ -10,44 +12,40 @@ export function Panel({ title, action, children, className = '' }) {
   )
 }
 
-export function StatTile({ label, value, hint }) {
+// Kartu angka dengan ikon
+export function StatTile({ label, value, hint, icon = 'list' }) {
   return (
     <div className="panel tile">
-      <span className="muted">{label}</span>
-      <b>{value}</b>
-      {hint && <small className="muted">{hint}</small>}
+      <span className="tile-ic"><Icon name={icon} size={20} /></span>
+      <div className="tile-body">
+        <span className="muted">{label}</span>
+        <b>{value}</b>
+        {hint && <small className="muted">{hint}</small>}
+      </div>
     </div>
   )
 }
 
-// Salam di bagian atas dashboard
+// Salam di bagian atas dashboard, dengan pemandangan mini yang mengikuti jam
 export function Greeting({ title, text, action }) {
   return (
     <section className="panel greet">
-      <div>
+      <div className="greet-text">
         <h2>{title}</h2>
         <p className="muted">{text}</p>
         {action}
       </div>
-      <svg viewBox="0 0 220 120" aria-hidden="true" className="greet-art">
-        <rect x="20" y="14" width="150" height="92" rx="14" fill="var(--soft)" />
-        {[0, 1, 2, 3, 4].map((c) => [0, 1, 2].map((r) => (
-          <rect key={c + '-' + r} x={34 + c * 26} y={30 + r * 24} width="18" height="14" rx="5"
-            fill={(c + r) % 3 === 0 ? 'var(--accent)' : 'var(--surface)'} />
-        )))}
-        <circle cx="188" cy="34" r="16" fill="var(--accent)" opacity=".18" />
-        <circle cx="188" cy="34" r="6" fill="var(--accent)" />
-      </svg>
+      <MiniScene className="greet-art" />
     </section>
   )
 }
 
-// Cincin persentase (SVG)
+// Cincin persentase (SVG) — ukurannya menyesuaikan lebar panel
 export function Ring({ value, label }) {
   const r = 26, c = 2 * Math.PI * r
   return (
     <div className="ring">
-      <svg viewBox="0 0 64 64" width="72" height="72" role="img" aria-label={`${label} ${value}%`}>
+      <svg viewBox="0 0 64 64" role="img" aria-label={`${label} ${value}%`}>
         <circle cx="32" cy="32" r={r} fill="none" stroke="var(--soft)" strokeWidth="7" />
         <circle cx="32" cy="32" r={r} fill="none" stroke="var(--accent)" strokeWidth="7" strokeLinecap="round"
           strokeDasharray={`${(value / 100) * c} ${c}`} transform="rotate(-90 32 32)" />
@@ -66,7 +64,7 @@ export function BarChart({ values, format = (v) => v }) {
       {values.map((v, i) => (
         <div className="bar-col" key={i}>
           <span className="bar-val">{v ? format(v) : ''}</span>
-          <div className="bar-track"><div className={`bar ${v === max ? 'top' : ''}`} style={{ height: `${(v / max) * 100}%` }} /></div>
+          <div className="bar-track"><div className={`bar ${v === max && v > 0 ? 'top' : ''}`} style={{ height: `${(v / max) * 100}%` }} /></div>
           <span className="muted">{WEEK_LABELS[i]}</span>
         </div>
       ))}
@@ -76,7 +74,7 @@ export function BarChart({ values, format = (v) => v }) {
 
 // Daftar baris ringkas: [{ id, title, sub, right }]
 export function MiniList({ items = [], empty = 'Belum ada data.' }) {
-  if (!items.length) return <p className="muted">{empty}</p>
+  if (!items.length) return <div className="empty"><Icon name="inbox" size={26} /><span>{empty}</span></div>
   return (
     <ul className="mini">
       {items.map((it) => (

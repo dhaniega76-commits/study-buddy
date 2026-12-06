@@ -37,7 +37,7 @@ export default function Login() {
   }
 
   const friendly = (m = '') => {
-    if (/not confirmed/i.test(m)) return 'Email belum dikonfirmasi. Buka email dari Study Buddy lalu klik tautan konfirmasinya, atau kirim ulang di bawah.'
+    if (/not confirmed/i.test(m)) return 'Email belum dikonfirmasi. Buka email dari imhere buddy lalu klik tautan konfirmasinya, atau kirim ulang di bawah.'
     if (/invalid login/i.test(m)) return 'Email atau kata sandi salah. Belum punya akun? Pilih Daftar, atau masuk dengan Google.'
     if (/rate limit|too many/i.test(m)) return 'Terlalu sering mencoba. Tunggu beberapa menit, atau masuk dengan Google.'
     return m

@@ -37,9 +37,9 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState('home')
   const { data: s } = useAsync(getAdminStats)
   const { data, reload } = useAsync(() => getBookings('admin'))
-  const { data: buddies, reload: reloadBuddies } = useAsync(() => getBuddies(true))
+  const { data: buddies, error: buddiesErr, reload: reloadBuddies } = useAsync(() => getBuddies(true))
   const { data: ads, reload: reloadAds } = useAsync(getAllAds)
-  const { data: people, reload: reloadPeople } = useAsync(getProfiles)
+  const { data: people, error: peopleErr, reload: reloadPeople } = useAsync(getProfiles)
   const { data: svcs, reload: reloadSvcs } = useAsync(getServices)
   const { data: prods, reload: reloadProds } = useAsync(() => getProducts(true))
   const { data: orders, reload: reloadOrders } = useAsync(getAllOrders)
@@ -56,8 +56,11 @@ export default function AdminDashboard() {
   const approved = (buddies || []).filter((b) => b.approval === 'approved')
   const paid = rows.filter((b) => ['confirmed', 'done'].includes(b.status))
   const top = [...approved].sort((a, b) => b.sessions - a.sessions).slice(0, 5)
-  const tabs = TABS.map((t) => (t.key === 'setuju' ? { ...t, badge: waiting.length || '' } : t))
-  const decide = async (id, st) => { await setApproval(id, st); reloadBuddies(); reloadNotifs() }
+  const noProfile = (people || []).filter((p) => p.role === 'buddy' && p.approval === 'none')
+  const rejected = (buddies || []).filter((b) => b.approval === 'rejected')
+  const pendingTotal = waiting.length + noProfile.length
+  const tabs = TABS.map((t) => (t.key === 'setuju' ? { ...t, badge: pendingTotal || '' } : t))
+  const decide = async (id, st) => { try { await setApproval(id, st) } catch (e) { alert('Gagal menyimpan: ' + e.message) } reloadBuddies(); reloadPeople(); reloadNotifs() }
   const act = async (id, st) => { await setBookingStatus(id, st); reload() }
   const toggle = async (b) => { await setBuddyField(b.id, { available: !b.available }); reloadBuddies() }
   const addAd = async (e) => { e.preventDefault(); await saveAd(ad); setAd({ title: '', body: '' }); reloadAds() }
@@ -69,20 +72,21 @@ export default function AdminDashboard() {
 
   return (
     <DashboardShell role="admin" roleLabel="Admin" tabs={tabs} active={tab} onTab={setTab}>
+      {(buddiesErr || peopleErr) && <div className="alert"><span><b>Data gagal dimuat:</b> {(buddiesErr || peopleErr).message}. Jalankan supabase/fix-grants.sql dan update-fitur-3.sql lalu muat ulang.</span></div>}
       {tab === 'home' && s && <>
-        {waiting.length > 0 && (
+        {pendingTotal > 0 && (
           <div className="alert">
-            <span><b>{waiting.length} Study Buddy menunggu persetujuanmu.</b> Persetujuan dilakukan di sini, di dashboard ini (tidak ada email).</span>
+            <span><b>{pendingTotal} Study Buddy menunggu persetujuanmu.</b> Persetujuan dilakukan di sini, di dashboard ini (tidak ada email).</span>
             <button className="btn sm" onClick={() => setTab('setuju')}>Tinjau sekarang</button>
           </div>
         )}
         <Greeting title="Ringkasan platform" text={`${s.pending} pemesanan menunggu konfirmasi Study Buddy.`}
           action={<button className="btn sm" onClick={() => setTab('pesan')}>Kelola pemesanan</button>} />
         <div className="tiles">
-          <StatTile label="Pengguna" value={s.users} />
-          <StatTile label="Study Buddy" value={s.buddies} />
-          <StatTile label="Pemesanan" value={s.bookings} />
-          <StatTile label="Total transaksi" value={rupiah(s.total)} />
+          <StatTile icon="users" label="Pengguna" value={s.users} />
+          <StatTile icon="user" label="Study Buddy" value={s.buddies} hint={pendingTotal ? `${pendingTotal} menunggu persetujuan` : 'semua sudah diputuskan'} />
+          <StatTile icon="list" label="Pemesanan" value={s.bookings} />
+          <StatTile icon="wallet" label="Total transaksi" value={rupiah(s.total)} />
         </div>
         <div className="dash-cols">
           <div className="stack">
@@ -99,7 +103,12 @@ export default function AdminDashboard() {
       </>}
 
       {tab === 'setuju' && <>
-        <Panel title="Menunggu persetujuan" action={<button className="btn sm ghost" onClick={reloadBuddies}>Muat ulang</button>}>
+        <p className="muted" style={{ margin: 0 }}>Total Study Buddy: {(buddies || []).length} · disetujui {approved.length} · menunggu {waiting.length} · ditolak {rejected.length}{noProfile.length ? ` · belum punya profil ${noProfile.length}` : ''}</p>
+        {noProfile.length > 0 && <Panel title="Akun berperan Study Buddy tanpa profil">
+          <MiniList items={noProfile.map((p) => ({ id: p.id, title: p.full_name || '(tanpa nama)', sub: `${p.email || ''} · akun ini berperan Study Buddy tetapi belum punya profil Study Buddy, jadi tidak bisa masuk`,
+            right: <><button className="btn sm" onClick={() => decide(p.id, 'approved')}>Setujui sekarang</button><button className="btn sm danger" onClick={() => decide(p.id, 'rejected')}>Tolak</button></> }))} />
+        </Panel>}
+        <Panel title="Menunggu persetujuan" action={<button className="btn sm ghost" onClick={() => { reloadBuddies(); reloadPeople() }}>Muat ulang</button>}>
           <MiniList empty="Tidak ada pendaftar baru. Daftar terbaru muncul di sini otomatis." items={waiting.map((b) => ({ id: b.id, title: b.name || '(tanpa nama)',
             sub: `${b.email || 'tanpa email'} · ${b.subjects?.join(', ') || 'belum ada mapel'}${b.created_at ? ' · daftar ' + fmtDate(b.created_at) : ''}`,
             right: <><button className="btn sm" onClick={() => decide(b.id, 'approved')}>Setujui</button>
@@ -161,11 +170,17 @@ export default function AdminDashboard() {
       </>}
 
       {tab === 'orang' && <Panel title="Akun pengguna"><div className="table-wrap"><table>
-        <thead><tr><th>Nama</th><th>Peran</th></tr></thead>
-        <tbody>{(people || []).map((p) => <tr key={p.id}><td>{p.full_name || '(tanpa nama)'}</td>
+        <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Persetujuan Study Buddy</th></tr></thead>
+        <tbody>{(people || []).map((p) => <tr key={p.id}><td>{p.full_name || '(tanpa nama)'}</td><td className="muted">{p.email || '—'}</td>
           <td><select className="input" style={{ width: 'auto', padding: '6px 14px' }} value={p.role}
-            onChange={async (e) => { await setUserRole(p.id, e.target.value); reloadPeople(); reloadBuddies() }}>
-            <option value="student">Student</option><option value="buddy">Study Buddy (langsung disetujui)</option><option value="admin">Admin</option></select></td></tr>)}</tbody>
+            onChange={async (e) => { try { await setUserRole(p.id, e.target.value) } catch (err) { alert('Gagal: ' + err.message) } reloadPeople(); reloadBuddies() }}>
+            <option value="student">Student</option><option value="buddy">Study Buddy</option><option value="admin">Admin</option></select></td>
+          <td>{p.role !== 'buddy' ? <span className="muted">—</span> : (
+            <div className="row">
+              <span className={`badge ${p.approval === 'approved' ? 'available' : p.approval === 'rejected' ? 'booked' : 'pending'}`}>{{ approved: 'Disetujui', rejected: 'Ditolak', pending: 'Menunggu', none: 'Belum ada profil' }[p.approval]}</span>
+              {p.approval !== 'approved' && <button className="btn sm" onClick={() => decide(p.id, 'approved')}>Setujui</button>}
+              {p.approval === 'approved' ? <button className="btn sm ghost" onClick={() => decide(p.id, 'rejected')}>Cabut</button> : p.approval !== 'rejected' && <button className="btn sm danger" onClick={() => decide(p.id, 'rejected')}>Tolak</button>}
+            </div>)}</td></tr>)}</tbody>
       </table></div></Panel>}
 
       {tab === 'iklan' && <>
@@ -185,9 +200,9 @@ export default function AdminDashboard() {
 
       {tab === 'laporan' && <>
         <div className="tiles">
-          <StatTile label="Total pemesanan" value={rows.length} />
-          <StatTile label="Sesi berbayar" value={paid.length} />
-          <StatTile label="Total transaksi" value={rupiah(paid.reduce((t, b) => t + priceOf(b), 0))} />
+          <StatTile icon="list" label="Total pemesanan" value={rows.length} />
+          <StatTile icon="calendar" label="Sesi berbayar" value={paid.length} />
+          <StatTile icon="wallet" label="Total transaksi" value={rupiah(paid.reduce((t, b) => t + priceOf(b), 0))} />
         </div>
         <Panel title="Unduh laporan" action={<button className="btn sm" onClick={exportCsv}>Unduh CSV</button>}>
           <p className="muted" style={{ margin: 0 }}>Semua pemesanan beserta layanan, mapel, biaya, dan status. Bisa dibuka di Excel atau Google Sheets.</p>

@@ -50,6 +50,7 @@ export default function Sky({ full }) {
   const size = full ? 92 : 64
 
   useEffect(() => {
+    if (!full) return
     let raf = 0
     const update = () => {
       raf = 0
@@ -67,7 +68,7 @@ export default function Sky({ full }) {
     update()
     window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll)
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf) }
-  }, [hx, hy, H, hour])
+  }, [hx, hy, H, hour, full])
 
   const night = sky.stars > 0.35
   return (
@@ -82,7 +83,7 @@ export default function Sky({ full }) {
               <g transform={`translate(0,${cyy}) scale(${sc})`} fill="#fff"><ellipse cx="0" cy="0" rx="62" ry="17" /><ellipse cx="-30" cy="-10" rx="30" ry="18" /><ellipse cx="14" cy="-16" rx="36" ry="22" /></g>
             </g>))}
         </svg>
-        <div className="sun-dock" ref={docRef} style={{ left: hx, top: hy }}><Celestial isDay={cel.isDay} color={cel.color} size={size} uid="d" /></div>
+        {full && <div className="sun-dock" ref={docRef} style={{ left: hx, top: hy }}><Celestial isDay={cel.isDay} color={cel.color} size={size} uid="d" /></div>}
         <svg className="layer" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMax slice">
           <path d={area(318, FAR)} fill={sky.far} />
           <path d={area(366, MID)} fill={sky.mid} />
@@ -104,7 +105,7 @@ export default function Sky({ full }) {
         </svg>
         <div className="scene-fade" />
       </div>
-      <div className="sun-fly" ref={flyRef} style={{ opacity: 0 }}><Celestial isDay={cel.isDay} color={cel.color} size={size} uid="f" /></div>
+      {full && <div className="sun-fly" ref={flyRef} style={{ opacity: 0 }}><Celestial isDay={cel.isDay} color={cel.color} size={size} uid="f" /></div>}
     </>
   )
 }

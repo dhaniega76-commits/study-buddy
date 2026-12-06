@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
+import Logo from './Logo.jsx'
 
 // Ditampilkan kepada Study Buddy yang belum disetujui admin (atau ditolak)
 export default function PendingApproval({ status }) {
@@ -13,7 +14,7 @@ export default function PendingApproval({ status }) {
   return (
     <main className="container pending-page">
       <div className="row spread" style={{ marginBottom: 24 }}>
-        <Link to="/" className="logo">study<i>buddy</i></Link>
+        <Link to="/" className="logo" aria-label="imhere buddy — beranda"><Logo /></Link>
         <ThemeToggle />
       </div>
       <div className="card pending-box">

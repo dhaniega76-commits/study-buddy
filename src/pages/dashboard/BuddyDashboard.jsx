@@ -42,10 +42,10 @@ export default function BuddyDashboard() {
           text={pending.length ? `${pending.length} permintaan sesi menunggu jawabanmu.` : 'Tidak ada permintaan baru. Buka lebih banyak jadwal agar lebih mudah dipesan.'}
           action={<button className="btn sm" onClick={() => setTab(pending.length ? 'minta' : 'jadwal')}>{pending.length ? 'Lihat permintaan' : 'Atur jadwal'}</button>} />
         <div className="tiles">
-          <StatTile label="Total pemesanan" value={rows.length} />
-          <StatTile label="Sesi hari ini" value={today.length} />
-          <StatTile label="Permintaan baru" value={pending.length} />
-          <StatTile label="Estimasi pendapatan" value={rupiah(earned)} />
+          <StatTile icon="list" label="Total pemesanan" value={rows.length} />
+          <StatTile icon="calendar" label="Sesi hari ini" value={today.length} />
+          <StatTile icon="inbox" label="Permintaan baru" value={pending.length} />
+          <StatTile icon="wallet" label="Estimasi pendapatan" value={rupiah(earned)} />
         </div>
         <div className="dash-cols">
           <div className="stack">
@@ -68,7 +68,7 @@ export default function BuddyDashboard() {
           : b.status === 'confirmed' && <button className="btn sm" onClick={() => decide(b.id, 'done')}>Tandai selesai</button>} /></div></Panel>}
       {tab === 'jadwal' && <ScheduleManager buddyId={user.id} tutor={user.name} />}
       {tab === 'uang' && <>
-        <div className="tiles"><StatTile label="Estimasi pendapatan" value={rupiah(earned)} hint="Dari sesi dikonfirmasi & selesai" /><StatTile label="Sesi berbayar" value={paid.length} /></div>
+        <div className="tiles"><StatTile icon="wallet" label="Estimasi pendapatan" value={rupiah(earned)} hint="Dari sesi dikonfirmasi & selesai" /><StatTile icon="calendar" label="Sesi berbayar" value={paid.length} /></div>
         <Panel title="Per minggu"><BarChart values={weekly(paid, (b) => b.buddy?.price || 0)} format={(v) => Math.round(v / 1000) + 'rb'} /></Panel>
       </>}
       {tab === 'tarif' && me && <BuddyProfileForm user={user} me={me} />}

@@ -7,7 +7,7 @@ import { weekly, sameDay } from '../../lib/stats'
 import { fmtDate, rupiah } from '../../lib/constants'
 import { SERVICE_NAME } from '../../lib/services'
 import DashboardShell from '../../components/dash/DashboardShell.jsx'
-import { Panel, Greeting, BarChart, Ring, MiniList, statusRings } from '../../components/dash/widgets.jsx'
+import { Panel, Greeting, StatTile, BarChart, Ring, MiniList, statusRings } from '../../components/dash/widgets.jsx'
 import BookingTable from '../../components/BookingTable.jsx'
 import BuddyCard from '../../components/BuddyCard.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
@@ -75,6 +75,12 @@ export default function StudentDashboard() {
             <Greeting title={`Halo, ${(user.name || 'Student').split(' ')[0]}!`}
               text={upcoming.length ? `Kamu punya ${upcoming.length} sesi yang sudah dikonfirmasi.` : 'Belum ada sesi terjadwal. Pilih layanan dan mulai belajar.'}
               action={<Link to="/booking" className="btn sm">Booking layanan</Link>} />
+            <div className="tiles">
+              <StatTile icon="calendar" label="Sesi mendatang" value={stats.upcoming} />
+              <StatTile icon="clock" label="Sesi selesai" value={stats.done} />
+              <StatTile icon="users" label="Sesi bersama" value={stats.peers} />
+              <StatTile icon="wallet" label="Produk dibeli" value={stats.products} />
+            </div>
             <div className="split">
               <Panel title="Sesi per minggu"><BarChart values={weekly(rows)} /></Panel>
               <Panel title="Status pemesanan"><div className="rings">{statusRings(rows).map((r) => <Ring key={r.label} {...r} />)}</div></Panel>

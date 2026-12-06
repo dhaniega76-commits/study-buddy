@@ -27,22 +27,36 @@ export async function updateService(id, patch) {
 }
 
 /* ---------- Study Buddy ---------- */
+// Gabungkan data profil ke baris buddy_profiles lewat query terpisah (lebih tahan banting daripada embedding)
+async function withProfiles(rows, admin) {
+  if (!rows.length) return rows
+  const ids = rows.map((r) => r.id)
+  let r = await supabase.from('profiles').select(admin ? 'id, full_name, avatar_url, email, created_at' : 'id, full_name, avatar_url').in('id', ids)
+  if (r.error) r = await supabase.from('profiles').select('id, full_name, avatar_url').in('id', ids)
+  const by = Object.fromEntries((r.data || []).map((p) => [p.id, p]))
+  return rows.map((x) => ({ ...x, profiles: by[x.id] || null }))
+}
 // Publik: hanya Study Buddy yang sudah disetujui. all=true (admin): semua status.
 export async function getBuddies(all = false) {
   if (isDemo) return DEMO_BUDDIES.filter((b) => all || b.approval === 'approved').map((b) => ({ ...b }))
-  let q = supabase.from('buddy_profiles').select(all ? BUDDY_SELECT_ADMIN : BUDDY_SELECT)
+  let q = supabase.from('buddy_profiles').select('*')
   if (!all) q = q.eq('approval', 'approved')
   let res = await q
-  if (res.error) res = await supabase.from('buddy_profiles').select(BUDDY_SELECT) // skema lama
-  return ok(res).map(flat)
+  if (res.error) res = await supabase.from('buddy_profiles').select('*') // skema lama tanpa kolom approval
+  return (await withProfiles(ok(res), all)).map(flat)
+}
+export async function setApproval(id, approval) {
+  if (isDemo) {
+    const b = DEMO_BUDDIES.find((x) => x.id === id)
+    if (b) b.approval = approval
+    else { const p = DEMO_PROFILES.find((x) => x.id === id); DEMO_BUDDIES.push({ id, name: p?.full_name, email: p?.email, education: '', bio: '', subjects: [], levels: ['SMA', 'Mahasiswa'], methods: ['online'], price: 0, rating: 0, sessions: 0, available: true, approval }) }
+    return
+  }
+  ok(await supabase.from('buddy_profiles').upsert({ id, approval }, { onConflict: 'id' })) // upsert: membuat profil Study Buddy bila belum ada
 }
 export async function getBuddy(id) {
   if (isDemo) return { ...DEMO_BUDDIES.find((b) => b.id === id) }
   return flat(ok(await supabase.from('buddy_profiles').select(BUDDY_SELECT).eq('id', id).single()))
-}
-export async function setApproval(id, approval) {
-  if (isDemo) { const b = DEMO_BUDDIES.find((x) => x.id === id); if (b) b.approval = approval; return }
-  ok(await supabase.from('buddy_profiles').update({ approval }).eq('id', id))
 }
 export async function setBuddyField(id, patch) {
   if (isDemo) return Object.assign(DEMO_BUDDIES.find((b) => b.id === id) || {}, patch)
@@ -321,9 +335,15 @@ export async function getAdminStats() {
   const orders = await supabase.from('product_orders').select('price').eq('status', 'paid')
   return { users, buddies, bookings, pending, total: rows.reduce((s, r) => s + (r.total_price ?? r.buddy?.price ?? 0), 0) + (orders.data || []).reduce((s, o) => s + o.price, 0) }
 }
+// Daftar akun + status persetujuan Study Buddy (approval: 'none' = peran Study Buddy tetapi belum punya profil Study Buddy)
 export async function getProfiles() {
-  if (isDemo) return DEMO_PROFILES.map((p) => ({ ...p }))
-  return ok(await supabase.from('profiles').select('id, full_name, role').order('role'))
+  if (isDemo) return DEMO_PROFILES.map((p) => ({ ...p, approval: p.role === 'buddy' ? DEMO_BUDDIES.find((b) => b.id === p.id)?.approval || 'none' : null }))
+  let r = await supabase.from('profiles').select('id, full_name, role, email, created_at').order('created_at')
+  if (r.error) r = await supabase.from('profiles').select('id, full_name, role').order('role')
+  const people = ok(r)
+  const bp = await supabase.from('buddy_profiles').select('id, approval')
+  const map = Object.fromEntries((bp.data || []).map((x) => [x.id, x.approval]))
+  return people.map((p) => ({ ...p, approval: p.role === 'buddy' ? map[p.id] || 'none' : null }))
 }
 export async function setUserRole(id, role) {
   if (isDemo) { const p = DEMO_PROFILES.find((x) => x.id === id); if (p) p.role = role; return }

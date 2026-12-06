@@ -61,7 +61,7 @@ export const DEMO_REVIEWS = [
 export const DEMO_PROFILES = [
   { id: 'u1', full_name: 'Ayu Lestari', role: 'student' }, { id: 'u2', full_name: 'Budi Hartono', role: 'student' },
   { id: 'b1', full_name: 'Raka Pratama', role: 'buddy' }, { id: 'b2', full_name: 'Salsa Nurhaliza', role: 'buddy' },
-  { id: 'a1', full_name: 'Admin', role: 'admin' },
+  { id: 'a1', full_name: 'Admin', role: 'admin' }, { id: 'z9', full_name: 'Tanpa Profil Buddy', role: 'buddy', email: 'tanpa.profil@gmail.com' },
 ]
 
 export const DEMO_PRODUCTS = [

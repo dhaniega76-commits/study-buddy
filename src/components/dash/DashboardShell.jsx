@@ -3,6 +3,7 @@ import Icon from './Icon.jsx'
 import { useAuth } from '../../hooks/useAuth.jsx'
 import { initials } from '../BuddyCard.jsx'
 import ThemeToggle from '../ThemeToggle.jsx'
+import Logo from '../Logo.jsx'
 
 // Kerangka semua dashboard. `role` mengatur tema warna lewat data-role (lihat dashboard.css).
 // tabs = [{ key, label, icon }]
@@ -13,7 +14,7 @@ export default function DashboardShell({ role, roleLabel, tabs, active, onTab, c
   return (
     <div className="dash" data-role={role}>
       <aside className="dash-side">
-        <Link to="/" className="dash-logo">study<i>buddy</i></Link>
+        <Link to="/" className="dash-logo" aria-label="imhere buddy — beranda"><Logo white height={30} /></Link>
         <span className="dash-role">{roleLabel}</span>
         <nav>
           {tabs.map((t) => (
@@ -27,7 +28,7 @@ export default function DashboardShell({ role, roleLabel, tabs, active, onTab, c
 
       <div className="dash-body">
         <header className="dash-top">
-          <h1>{current?.label}</h1>
+          <h1>{current?.label}<small className="muted">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</small></h1>
           <div className="row">
           <ThemeToggle inline />
           <div className="dash-user">
