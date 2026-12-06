@@ -1,4 +1,4 @@
-export const LEVELS = ['SD', 'SMP', 'SMA', 'Universitas']
+export const LEVELS = ['SMA', 'Mahasiswa']
 export const SUBJECTS = ['Matematika', 'Fisika', 'Kimia', 'Biologi', 'Bahasa Inggris', 'Bahasa Indonesia', 'Kalkulus', 'Statistika', 'Pemrograman Dasar', 'Akuntansi', 'Ekonomi', 'Algoritma']
 export const METHODS = ['online', 'offline']
 export const SORTS = { rating: 'Rating tertinggi', price: 'Harga terendah', popular: 'Terpopuler' }

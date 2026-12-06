@@ -4,8 +4,10 @@ import { getBuddies, getSlots, createBooking, getPeerSessions, createPeer, joinP
 import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../hooks/useAuth.jsx'
 import { useServices } from '../hooks/useServices'
-import { SUBJECTS, rupiah, pad2, fmtDate } from '../lib/constants'
-import { totalFor, unitPrice, SESSION_SERVICES } from '../lib/services'
+import { rupiah, pad2, fmtDate } from '../lib/constants'
+import { totalFor, baseFor, unitPrice, discountOf, afterDiscount, MODE_LABEL } from '../lib/services'
+import { useSubjects } from '../hooks/useSubjects'
+import PriceTag, { Ribbon, ServicePrices } from '../components/PriceTag.jsx'
 import { initials } from '../components/BuddyCard.jsx'
 
 const WA = /^(\+62|62|0)8[1-9][0-9]{6,10}$/
@@ -13,16 +15,13 @@ const midnight = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return 
 const dayLabel = (d) => d.toLocaleDateString('id-ID', { weekday: 'short' })
 const dayShort = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 const TAGS = { online: 'Student ↔ Student · Student ↔ Study Buddy', offline: 'Student ↔ Student · Student ↔ Study Buddy', accountability: 'Student ↔ Study Buddy', digital: 'Template siap pakai' }
-const priceLine = (s) => s.id === 'online'
-  ? `${rupiah(s.price)}/sesi · paket 4 sesi ${rupiah(s.packages?.[1]?.price ?? 0)} · paket 8 sesi ${rupiah(s.packages?.[2]?.price ?? 0)}`
-  : `${rupiah(s.price)}/${s.unit}`
-
 // Booking bertahap menurut jenis layanan. Ringkasan di kanan terisi otomatis.
 export default function BookingWizard() {
   const [params] = useSearchParams()
   const nav = useNavigate()
   const { user } = useAuth()
   const services = useServices()
+  const { subjects: SUBJECTS, count } = useSubjects()
   const { data: buddies } = useAsync(getBuddies)
   const [service, setService] = useState(params.get('layanan') || (params.get('mentor') ? 'online' : ''))
   const [partner, setPartner] = useState('buddy')
@@ -31,6 +30,7 @@ export default function BookingWizard() {
   const [day, setDay] = useState(null)
   const [picked, setPicked] = useState([])
   const [pkg, setPkg] = useState(1)
+  const [mode, setMode] = useState('online')
   const [people, setPeople] = useState(1)
   const [location, setLocation] = useState('')
   const [goal, setGoal] = useState('')
@@ -51,9 +51,14 @@ export default function BookingWizard() {
 
   const dates = useMemo(() => Array.from({ length: 7 }, (_, i) => { const d = midnight(new Date()); d.setDate(d.getDate() + i); return d }), [])
   const buddy = (buddies || []).find((b) => b.id === buddyId)
-  const mentors = (buddies || []).filter((b) => b.available && b.subjects.includes(subject) && (service === 'accountability' || b.methods.includes(service)))
+  const modeNow = service === 'accountability' ? mode : service
+  const mentors = (buddies || []).filter((b) => b.available && b.subjects.includes(subject) && b.methods.includes(modeNow))
+  const offlineLike = modeNow === 'offline'
   const sessions = service === 'online' && !isPeer ? pkg : 1
-  const money = !sv ? 0 : isPeer ? sv.price : totalFor(sv, { sessions, participants: service === 'offline' ? people : 1 })
+  const opts = { sessions, participants: service === 'offline' ? people : 1, mode }
+  const pct = discountOf(sv)
+  const baseMoney = !sv ? 0 : isPeer ? sv.price : baseFor(sv, opts)
+  const money = !sv ? 0 : isPeer ? afterDiscount(sv.price, pct) : totalFor(sv, opts)
 
   useEffect(() => { if (user) { setName((n) => n || user.name || ''); setWa((w) => w || user.whatsapp || '') } }, [user])
   useEffect(() => { if (buddy && !subject) setSubject(buddy.subjects[0]) }, [buddy]) // eslint-disable-line
@@ -69,6 +74,7 @@ export default function BookingWizard() {
 
   const resetPick = () => { setBuddyId(''); setDay(null); setPicked([]) }
   const pickService = (s) => { setService(s); if (s === 'accountability') setPartner('buddy'); resetPick(); setPkg(1) }
+  const pickMode = (m) => { setMode(m); resetPick() }
   const pickSubject = (s) => { setSubject(s); if (buddy && !buddy.subjects.includes(s)) resetPick(); setPeerId('') }
   const pickBuddy = (b) => { setBuddyId(b.id); setDay(null); setPicked([]) }
   const toggleHour = (s) => setPicked((p) => (p.some((x) => x.id === s.id) ? p.filter((x) => x.id !== s.id) : pkg === 1 ? [s] : p.length < pkg ? [...p, s] : p))
@@ -79,7 +85,7 @@ export default function BookingWizard() {
   const missing = [
     !service && 'layanan', !subject && 'mapel',
     ...(isPeer
-      ? (peerMode === 'join' ? [!peerId && 'sesi yang dipilih'] : [!pDay && 'hari', service === 'offline' && location.trim().length < 3 && 'tempat'])
+      ? (peerMode === 'join' ? [!peerId && 'sesi yang dipilih'] : [!pDay && 'hari', offlineLike && location.trim().length < 3 && 'tempat'])
       : [!buddy && 'mentor', !day && 'hari', picked.length < sessions && (sessions > 1 ? `jam (${picked.length}/${sessions})` : 'jam'), service === 'accountability' && goal.trim().length < 5 && 'target yang ingin dicapai']),
     name.trim().length < 2 && 'nama', !WA.test(waClean) && 'nomor WhatsApp yang benar',
   ].filter(Boolean)
@@ -99,10 +105,10 @@ export default function BookingWizard() {
         await createPeer({ service, subject, startsAt: startsAt.toISOString(), capacity: cap, whatsapp: waClean, name: name.trim(), userId: user.id, note,
           location: service === 'offline' ? location.trim() : 'Google Meet (tautan dibagikan ke peserta)' })
       } else {
-        const up = unitPrice(sv, { sessions, participants: service === 'offline' ? people : 1 })
+        const up = unitPrice(sv, opts)
         for (const s of picked) {
-          await createBooking({ studentId: user.id, buddyId, slotId: s.id, service, subject, packageSessions: sessions, participants: service === 'offline' ? people : 1,
-            location: service === 'offline' ? location.trim() || 'Disepakati bersama' : null, goal: service === 'accountability' ? goal.trim() : null, unitPrice: up, note, contactName: name.trim(), whatsapp: waClean })
+          await createBooking({ studentId: user.id, buddyId, slotId: s.id, service, mode: service === 'accountability' ? mode : null, subject, packageSessions: sessions, participants: service === 'offline' ? people : 1,
+            location: offlineLike ? location.trim() || 'Disepakati bersama' : null, goal: service === 'accountability' ? goal.trim() : null, unitPrice: up, note, contactName: name.trim(), whatsapp: waClean })
         }
       }
       setState({ status: 'ok', msg: '' }); reload(); reloadPeers()
@@ -136,10 +142,12 @@ export default function BookingWizard() {
 
           <div className="step">
             <h3>Pilih layanan</h3>
-            <div className="svc-grid">{services.filter((s) => s.active !== false).map((s) => s.id === 'digital'
-              ? <Link key={s.id} to="/produk" className="svc"><b>{s.name}</b><span className="svc-price">{priceLine(s)}</span><small>{s.desc}</small><em>{TAGS[s.id]} →</em></Link>
-              : <button key={s.id} className={`svc ${service === s.id ? 'on' : ''}`} onClick={() => pickService(s.id)}>
-                  <b>{s.name}</b><span className="svc-price">{priceLine(s)}</span><small>{s.desc}</small><em>{TAGS[s.id]}</em></button>)}</div>
+            <div className="svc-grid">{services.filter((s) => s.active !== false).map((s) => {
+              const body = <><Ribbon item={s} /><b>{s.name}</b><ServicePrices s={s} /><small>{s.desc}</small><em>{TAGS[s.id]}</em></>
+              return s.id === 'digital'
+                ? <Link key={s.id} to="/produk" className="svc">{body}</Link>
+                : <button key={s.id} className={`svc ${service === s.id ? 'on' : ''}`} onClick={() => pickService(s.id)}>{body}</button>
+            })}</div>
           </div>
 
           {(service === 'online' || service === 'offline') && (
@@ -156,7 +164,15 @@ export default function BookingWizard() {
           {service && (
             <div className="step">
               <h3>Mata pelajaran / mata kuliah</h3>
-              <div className="picks">{SUBJECTS.map((s) => <button key={s} className={`pick ${subject === s ? 'on' : ''}`} onClick={() => pickSubject(s)}>{s}</button>)}</div>
+              <div className="picks">{SUBJECTS.map((s) => <button key={s} className={`pick ${subject === s ? 'on' : ''}`} onClick={() => pickSubject(s)}>{s}<small className="cnt">{count(s) || '–'}</small></button>)}</div>
+            </div>
+          )}
+
+          {service === 'accountability' && (
+            <div className="step">
+              <h3>Online atau offline?</h3>
+              <div className="picks">{(sv?.options?.length ? sv.options : [{ id: 'online', price: sv?.price }, { id: 'offline', price: sv?.price }]).map((o) => (
+                <button key={o.id} className={`pick ${mode === o.id ? 'on' : ''}`} onClick={() => pickMode(o.id)}>{MODE_LABEL[o.id]} · {rupiah(afterDiscount(o.price, pct))}</button>))}</div>
             </div>
           )}
 
@@ -177,7 +193,7 @@ export default function BookingWizard() {
                 <h3>Pilih paket</h3>
                 <div className="picks">{(sv?.packages?.length ? sv.packages : [{ sessions: 1, price: sv?.price }]).map((p) => (
                   <button key={p.sessions} className={`pick ${pkg === p.sessions ? 'on' : ''}`} onClick={() => changePkg(p.sessions)}>{p.sessions === 1 ? 'Satu sesi' : `Paket ${p.sessions} sesi`} · {rupiah(p.price)}</button>))}</div>
-                {pkg > 1 && <p className="hint" style={{ marginTop: 8 }}>Pilih {pkg} jam di bawah (boleh beda hari). Hemat {rupiah(sv.price * pkg - totalFor(sv, { sessions: pkg }))}.</p>}
+                {pkg > 1 && <p className="hint" style={{ marginTop: 8 }}>Pilih {pkg} jam di bawah (boleh beda hari). Hemat {rupiah(sv.price * pkg - totalFor(sv, { sessions: pkg }))} dibanding satuan.</p>}
               </div>
             )}
 
@@ -209,6 +225,12 @@ export default function BookingWizard() {
                   <select className="input" value={people} onChange={(e) => setPeople(+e.target.value)}>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} orang · {rupiah(sv.price * n)}</option>)}</select>
                   <input className="input" placeholder="Tempat (kafe / ruang belajar), disepakati dengan mentor" value={location} onChange={(e) => setLocation(e.target.value)} />
                 </div>
+              </div>
+            )}
+            {service === 'accountability' && offlineLike && (
+              <div className="step">
+                <h3>Tempat bertemu</h3>
+                <input className="input" placeholder="Kafe / ruang belajar, disepakati dengan mentor" value={location} onChange={(e) => setLocation(e.target.value)} />
               </div>
             )}
             {service === 'accountability' && (
@@ -268,8 +290,10 @@ export default function BookingWizard() {
             <div><dt>Mapel</dt><dd className={subject ? '' : 'empty'}>{subject || 'Belum dipilih'}</dd></div>
             <div><dt>{isPeer ? 'Dengan' : 'Mentor'}</dt><dd className={withWho ? '' : 'empty'}>{withWho || 'Belum dipilih'}</dd></div>
             <div><dt>Waktu</dt><dd className={when ? 'pre' : 'empty'}>{when || 'Belum dipilih'}</dd></div>
+            {service === 'accountability' && <div><dt>Mode</dt><dd>{MODE_LABEL[mode]}</dd></div>}
             {service === 'online' && !isPeer && <div><dt>Paket</dt><dd>{pkg === 1 ? 'Satu sesi' : `${pkg} sesi`}</dd></div>}
             {service === 'offline' && !isPeer && <div><dt>Peserta</dt><dd>{people} orang</dd></div>}
+            {pct > 0 && sv && <div><dt>Diskon {pct}%{sv.discount_label ? ` · ${sv.discount_label}` : ''}</dt><dd className="save"><s>{rupiah(baseMoney)}</s> hemat {rupiah(baseMoney - money)}</dd></div>}
             <div><dt>{isPeer ? 'Biaya per orang' : 'Total biaya'}</dt><dd>{sv ? rupiah(money) : '—'}</dd></div>
           </dl>
           <button className="btn" disabled={!ready || state.status === 'busy'} onClick={submit}>

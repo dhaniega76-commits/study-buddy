@@ -112,7 +112,7 @@
 
 /* ===== Toko produk digital ===== */
 .product { display: flex; flex-direction: column; gap: 12px; }
-.cover { height: 130px; border-radius: var(--r-md); display: grid; place-items: center; color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--peach) 60%, var(--surface))); }
+.cover { position: relative; height: 130px; border-radius: var(--r-md); display: grid; place-items: center; color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--peach) 60%, var(--surface))); }
 
 /* ===== Profil publik Study Buddy ===== */
 .facts { display: grid; gap: 10px; margin: 14px 0 0; }
@@ -121,3 +121,30 @@
 .svc-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .svc-row:last-child { border: 0; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== Harga, diskon, pita promo ===== */
+.ptag { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.ptag s { color: var(--muted); font-size: .85em; }
+.ptag b { color: var(--accent); font-weight: 700; }
+.prices { display: grid; gap: 2px; font-size: .88rem; }
+.prices small { font-size: .8rem; }
+.svc { position: relative; }
+.ribbon { justify-self: start; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; color: #fff; background: linear-gradient(90deg, #ff5d6c, #ff9a3c); box-shadow: 0 4px 12px rgba(255, 93, 108, .35); animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.summary dd.save { font-family: var(--font-body); font-weight: 600; color: var(--ok); }
+.summary dd.save s { color: var(--muted); font-weight: 400; }
+.cnt { margin-left: 8px; padding: 0 7px; border-radius: 999px; font-size: .7rem; background: color-mix(in srgb, currentColor 14%, transparent); }
+
+/* ===== Kartu promo ===== */
+.promos { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.promo { position: relative; display: flex; gap: 16px; align-items: center; padding: 20px; border-radius: var(--r-md); overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, #ff9a3c 22%, var(--surface)), color-mix(in srgb, #ff5d6c 14%, var(--surface)));
+  border: 1px solid color-mix(in srgb, #ff7a50 35%, var(--line)); transition: transform .45s var(--spring), box-shadow .3s; }
+.promo::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .5), transparent 70%); }
+@media (hover: hover) { .promo:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 16px 32px rgba(255, 93, 108, .25); } }
+.promo-pct { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 1.15rem;
+  background: linear-gradient(135deg, #ff5d6c, #ff9a3c); transform: rotate(-8deg); box-shadow: 0 8px 20px rgba(255, 93, 108, .4); }
+.promo h3 { margin: 2px 0 4px; }
+.promo p { margin: 0 0 6px; font-size: .88rem; }
+.promo-label { font-weight: 700; color: #e0452f; text-transform: uppercase; letter-spacing: .04em; font-size: .7rem; }
+.promo-left { display: block; margin-top: 4px; color: #e0452f; font-weight: 600; }

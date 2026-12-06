@@ -2,8 +2,8 @@
 // Mode demo (tanpa .env) memakai data di memori supaya semua tombol tetap terasa hidup.
 import { createClient } from '@supabase/supabase-js'
 import { supabase, isDemo, supabaseUrl, supabaseKey } from './supabase'
-import { DEMO_BUDDIES, DEMO_BOOKINGS, DEMO_NOTIFS, DEMO_REVIEWS, DEMO_PROFILES, DEMO_PRODUCTS, DEMO_ORDERS, DEMO_PEERS, makeDemoSlots } from '../data/demo'
-import { DEFAULT_SERVICES } from './services'
+import { DEMO_BUDDIES, DEMO_BOOKINGS, DEMO_NOTIFS, DEMO_REVIEWS, DEMO_PROFILES, DEMO_PRODUCTS, DEMO_ORDERS, DEMO_PEERS, DEMO_SUBJECTS, makeDemoSlots } from '../data/demo'
+import { DEFAULT_SERVICES, discountOf, afterDiscount } from './services'
 
 const flat = (b) => ({ ...b, name: b.profiles?.full_name, avatar: b.profiles?.avatar_url, email: b.profiles?.email ?? b.email, created_at: b.profiles?.created_at ?? b.created_at })
 const ok = ({ data, error }) => { if (error) throw error; return data }
@@ -15,11 +15,11 @@ const HOUR = 3600e3
 const uid = () => 'n' + Date.now() + Math.random().toString(36).slice(2, 6)
 
 /* ---------- Layanan & harga ---------- */
-const demoServices = DEFAULT_SERVICES.map((s) => ({ ...s }))
+const demoServices = DEFAULT_SERVICES.map((s) => ({ ...s, ...(s.id === 'online' ? { discount_percent: 15, discount_label: 'Promo Akhir Tahun', discount_until: new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 10) } : {}) }))
 export async function getServices() {
   if (isDemo) return demoServices.map((s) => ({ ...s }))
   const r = await supabase.from('services').select('*').order('sort')
-  return r.error || !r.data?.length ? DEFAULT_SERVICES : r.data
+  return r.error || !r.data?.length ? DEFAULT_SERVICES : r.data.map((x) => ({ ...x, options: x.options?.length || x.id !== 'accountability' ? x.options || [] : DEFAULT_SERVICES[2].options }))
 }
 export async function updateService(id, patch) {
   if (isDemo) return Object.assign(demoServices.find((s) => s.id === id) || {}, patch)
@@ -113,14 +113,14 @@ export async function createBooking(b) {
   if (isDemo) {
     const slot = findDemoSlot(b.slotId), buddy = DEMO_BUDDIES.find((x) => x.id === b.buddyId)
     if (slot) Object.assign(slot, { status: 'pending', subject: b.subject, service: b.service, students: [b.contactName || 'Student'] })
-    DEMO_BOOKINGS.unshift({ id: 'k' + Date.now() + Math.random(), status: 'pending', method: b.service === 'offline' ? 'offline' : 'online', note: b.note || '', slot_id: b.slotId,
-      slot: { starts_at: slot?.starts_at }, student: { full_name: b.contactName || 'Student' }, whatsapp: b.whatsapp, service: b.service, subject: b.subject,
+    DEMO_BOOKINGS.unshift({ id: 'k' + Date.now() + Math.random(), status: 'pending', method: (b.mode || (b.service === 'offline' ? 'offline' : 'online')), note: b.note || '', slot_id: b.slotId,
+      slot: { starts_at: slot?.starts_at }, student: { full_name: b.contactName || 'Student' }, whatsapp: b.whatsapp, service: b.service, mode: b.mode, subject: b.subject,
       participants: b.participants, package_sessions: b.packageSessions, total_price: b.unitPrice, location: b.location, goal: b.goal,
       buddy: { price: buddy?.price, profiles: { full_name: buddy?.name } }, buddy_id: b.buddyId })
     return
   }
-  const legacy = { student_id: b.studentId, buddy_id: b.buddyId, slot_id: b.slotId, method: b.service === 'offline' ? 'offline' : 'online', note: b.note, contact_name: b.contactName, whatsapp: b.whatsapp }
-  const full = { ...legacy, service: b.service, subject: b.subject, package_sessions: b.packageSessions, participants: b.participants, location: b.location, goal: b.goal, total_price: b.unitPrice }
+  const legacy = { student_id: b.studentId, buddy_id: b.buddyId, slot_id: b.slotId, method: b.mode || (b.service === 'offline' ? 'offline' : 'online'), note: b.note, contact_name: b.contactName, whatsapp: b.whatsapp }
+  const full = { ...legacy, service: b.service, mode: b.mode, subject: b.subject, package_sessions: b.packageSessions, participants: b.participants, location: b.location, goal: b.goal, total_price: b.unitPrice }
   const r = await supabase.from('bookings').insert(full)
   if (r.error) ok(await supabase.from('bookings').insert(legacy)) // skema lama tanpa kolom layanan
 }
@@ -202,12 +202,16 @@ export async function setProductActive(id, active) {
   if (isDemo) return demoProducts.forEach((p) => p.id === id && (p.active = active))
   ok(await supabase.from('products').update({ active }).eq('id', id))
 }
+export async function updateProduct(id, patch) {
+  if (isDemo) return Object.assign(demoProducts.find((p) => p.id === id) || {}, patch)
+  ok(await supabase.from('products').update(patch).eq('id', id))
+}
 export async function setProductFile(id, url) {
   if (isDemo) return demoProducts.forEach((p) => p.id === id && (p.file_url = url))
   ok(await supabase.from('product_files').upsert({ product_id: id, url }))
 }
 export async function orderProduct(userId, product) {
-  if (isDemo) { demoOrders.unshift({ id: uid(), status: 'pending', price: product.price, created_at: new Date().toISOString(), product: { id: product.id, name: product.name }, student: { full_name: 'Kamu' } }); return }
+  if (isDemo) { demoOrders.unshift({ id: uid(), status: 'pending', price: afterDiscount(product.price, discountOf(product)), created_at: new Date().toISOString(), product: { id: product.id, name: product.name }, student: { full_name: 'Kamu' } }); return }
   ok(await supabase.from('product_orders').insert({ student_id: userId, product_id: product.id, price: product.price }))
 }
 export async function getMyOrders(userId) {
@@ -227,6 +231,26 @@ export async function getProductFile(productId) {
   if (isDemo) return demoProducts.find((p) => p.id === productId)?.file_url || ''
   const r = await supabase.from('product_files').select('url').eq('product_id', productId).maybeSingle()
   return r.data?.url || ''
+}
+
+/* ---------- Mapel / mata kuliah ---------- */
+const demoSubjects = DEMO_SUBJECTS.map((x) => ({ ...x }))
+export async function getSubjectCatalog() {
+  if (isDemo) return demoSubjects.map((x) => ({ ...x }))
+  const r = await supabase.from('subjects').select('*').order('name')
+  return r.error || !r.data?.length ? DEMO_SUBJECTS : r.data // skema lama: pakai daftar bawaan
+}
+export async function addSubject(name) {
+  if (isDemo) { const x = demoSubjects.find((s) => s.name === name); if (x) x.status = 'active'; else demoSubjects.push({ name, status: 'active' }); return }
+  ok(await supabase.from('subjects').upsert({ name, status: 'active' }, { onConflict: 'name' }))
+}
+export async function setSubjectStatus(name, status) {
+  if (isDemo) { const x = demoSubjects.find((s) => s.name === name); if (x) x.status = status; else demoSubjects.push({ name, status }); return }
+  ok(await supabase.from('subjects').upsert({ name, status }, { onConflict: 'name' }))
+}
+export async function removeSubject(name) {
+  if (isDemo) { const i = demoSubjects.findIndex((s) => s.name === name); if (i >= 0) demoSubjects.splice(i, 1); return }
+  ok(await supabase.from('subjects').delete().eq('name', name))
 }
 
 /* ---------- Ulasan, favorit, notifikasi ---------- */
@@ -304,7 +328,11 @@ export async function getProfiles() {
 export async function setUserRole(id, role) {
   if (isDemo) { const p = DEMO_PROFILES.find((x) => x.id === id); if (p) p.role = role; return }
   ok(await supabase.from('profiles').update({ role }).eq('id', id))
-  if (role === 'buddy') ok(await supabase.from('buddy_profiles').upsert({ id }, { onConflict: 'id', ignoreDuplicates: true }))
+  if (role === 'buddy') { // admin yang memilih = langsung disetujui
+    let r = await supabase.from('buddy_profiles').upsert({ id, approval: 'approved' }, { onConflict: 'id' })
+    if (r.error) r = await supabase.from('buddy_profiles').upsert({ id }, { onConflict: 'id', ignoreDuplicates: true })
+    ok(r)
+  }
 }
 export async function updateProfile(userId, patch) {
   if (!isDemo) ok(await supabase.from('profiles').update(patch).eq('id', userId))

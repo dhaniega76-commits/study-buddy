@@ -1,7 +1,9 @@
-import { SUBJECTS, LEVELS, SORTS } from '../lib/constants'
+import { LEVELS, SORTS } from '../lib/constants'
+import { useSubjects } from '../hooks/useSubjects'
 
 // Semua filter direktori. `value` = objek filter, `onChange` menerima objek baru.
 export default function FilterBar({ value, onChange }) {
+  const { subjects: SUBJECTS } = useSubjects()
   const set = (k) => (e) => onChange({ ...value, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const opt = (arr) => arr.map((x) => <option key={x}>{x}</option>)
   return (

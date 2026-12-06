@@ -4,7 +4,8 @@ import { getBuddy, getSlots, getReviews, isFavorite, toggleFavorite } from '../l
 import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../hooks/useAuth.jsx'
 import { useServices } from '../hooks/useServices'
-import { rupiah, fmtDate } from '../lib/constants'
+import { fmtDate } from '../lib/constants'
+import { ServicePrices, Ribbon } from '../components/PriceTag.jsx'
 import { initials } from '../components/BuddyCard.jsx'
 import SlotCalendar from '../components/SlotCalendar.jsx'
 
@@ -20,7 +21,7 @@ export default function BuddyProfile() {
 
   if (!buddy) return <p className="container section muted">Memuat…</p>
   const toggle = async () => { await toggleFavorite(user.id, id, fav); reloadFav() }
-  const offered = services.filter((s) => s.partner !== 'none' && s.active !== false && (s.id === 'accountability' || (buddy.methods || []).includes(s.id)))
+  const offered = services.filter((s) => s.partner !== 'none' && s.active !== false && (s.id === 'accountability' ? s.options?.some((o) => (buddy.methods || []).includes(o.id)) ?? true : (buddy.methods || []).includes(s.id)))
 
   return (
     <main className="container section">
@@ -60,8 +61,8 @@ export default function BuddyProfile() {
           <div className="card">
             <h3>Layanan & harga</h3>
             {offered.map((s) => (
-              <div className="svc-row" key={s.id}><div><b>{s.name}</b><small className="muted" style={{ display: 'block' }}>{s.id === 'online' ? 'Paket 4 sesi & 8 sesi tersedia' : s.id === 'offline' ? 'Tempat disepakati bersama' : 'Pendampingan target personal'}</small></div>
-                <span className="price">{rupiah(s.price)}<span className="muted">/{s.unit}</span></span></div>))}
+              <div className="svc-row" key={s.id}><div><b>{s.name}</b><small className="muted" style={{ display: 'block' }}>{s.id === 'online' ? 'Paket 4 sesi & 8 sesi tersedia' : s.id === 'offline' ? 'Tempat disepakati bersama' : 'Pendampingan target personal, online atau offline'}</small></div>
+                <div style={{ textAlign: 'right' }}><Ribbon item={s} compact /><ServicePrices s={s} /></div></div>))}
           </div>
         </div>
         <div className="card" style={{ alignSelf: 'start' }}>

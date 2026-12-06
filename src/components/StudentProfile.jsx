@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { updateProfile } from '../lib/api'
-import { LEVELS, SUBJECTS } from '../lib/constants'
+import { LEVELS } from '../lib/constants'
+import { useSubjects } from '../hooks/useSubjects'
 import { initials } from './BuddyCard.jsx'
 import { Ring } from './dash/widgets.jsx'
 
@@ -14,6 +15,7 @@ const BADGES = [
 
 // Profil Student: ringkasan, kelengkapan, lencana, dan formulir (kampus/jenjang/target/minat)
 export default function StudentProfile({ user, stats }) {
+  const { subjects: SUBJECTS } = useSubjects()
   const [f, setF] = useState({
     full_name: user.name || '', whatsapp: user.whatsapp || '', school: user.school || '', level: user.level || '', major: user.major || '',
     bio: user.bio || '', goal: user.goal || '', interests: user.interests || [], avatar_url: user.avatar_url || '',

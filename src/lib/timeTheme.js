@@ -69,3 +69,41 @@ export function setMode(m) {
 }
 export function startThemeClock() { applyTheme(); const id = setInterval(applyTheme, 30000); return () => clearInterval(id) }
 export const useThemeMode = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => mode)
+
+/* ---------- Pemandangan (langit, bukit, sawah) mengikuti jam ---------- */
+import { useEffect, useState } from 'react'
+const SK = (top, bottom, far, mid, near, f1, f2, water, wall, roof, stars) => ({ top, bottom, far, mid, near, f1, f2, water, wall, roof, stars })
+const SK_NIGHT = SK('#060918', '#1a2150', '#1b2347', '#141b38', '#0e1429', '#17302a', '#1c3a30', '#25356a', '#3b3a55', '#2b2438', 1)
+const SKY_STOPS = [
+  [0, SK_NIGHT],
+  [5, SK('#121a45', '#3b3f7a', '#2b3260', '#212850', '#181e3e', '#1f3b36', '#28483c', '#3a4a86', '#4a4a6a', '#382f4a', 0.6)],
+  [6.3, SK('#7b88d6', '#ffb996', '#b89bb8', '#7d9a78', '#4f7a55', '#78a35c', '#9bbf68', '#ffc9a8', '#f3e2d0', '#b4553c', 0)],
+  [8, SK('#5fb0ff', '#d8f1ff', '#8fb7d6', '#6fb06a', '#3f9150', '#62b85a', '#9ad060', '#a9d8f5', '#fff2e0', '#c0583b', 0)],
+  [12, SK('#3d9bff', '#cfeeff', '#86b4de', '#5fae63', '#35934a', '#55b94f', '#8ed153', '#9dd5f6', '#ffffff', '#c4553a', 0)],
+  [16.5, SK('#5aa9ff', '#ffefc2', '#94b3cf', '#6aa95d', '#3c8c45', '#68b152', '#a4c957', '#ffe2a8', '#fff0d8', '#bd5236', 0)],
+  [18, SK('#5a4a9c', '#ff8a5c', '#8b5f93', '#5f6a56', '#3e5a45', '#5d8a4a', '#8fa84c', '#ff9d6a', '#f2d3bd', '#9d4333', 0.1)],
+  [19.2, SK('#2b2a6b', '#8a4a7f', '#4a3f78', '#2f3a5a', '#22304a', '#34573e', '#3f6648', '#6a4a8a', '#8a7a9a', '#5b3550', 0.5)],
+  [20.7, SK_NIGHT], [24, SK_NIGHT],
+]
+export function skyAt(hour) {
+  let i = SKY_STOPS.findIndex((s, k) => hour >= s[0] && hour < SKY_STOPS[k + 1][0])
+  if (i < 0) i = SKY_STOPS.length - 2
+  const [h0, a] = SKY_STOPS[i], [h1, b] = SKY_STOPS[i + 1], t = (hour - h0) / (h1 - h0), o = {}
+  Object.keys(a).forEach((k) => { o[k] = k === 'stars' ? a.stars + (b.stars - a.stars) * t : mix(a[k], b[k], t) })
+  return o
+}
+// Posisi benda langit: matahari 06–18 (kiri → kanan), bulan 18–06. alt = ketinggian 0..1
+export function celestial(hour) {
+  const isDay = hour >= 6 && hour < 18
+  const p = isDay ? (hour - 6) / 12 : (((hour - 18) + 24) % 24) / 12
+  const alt = Math.sin(Math.PI * p)
+  return { isDay, p, alt, color: isDay ? mix('#ff8a4d', '#ffe27a', Math.min(1, alt * 2.2)) : '#eef1ff' }
+}
+export const clockText = (h) => { const m = Math.round((h % 1) * 60); const hh = Math.floor(h) + (m === 60 ? 1 : 0); return `${String(hh % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }
+// Jam desimal yang selalu segar (diperbarui tiap 15 detik & saat mode tema berubah)
+export function useHour() {
+  useThemeMode()
+  const [, tick] = useState(0)
+  useEffect(() => { const id = setInterval(() => tick((x) => x + 1), 15000); return () => clearInterval(id) }, [])
+  return currentHour()
+}

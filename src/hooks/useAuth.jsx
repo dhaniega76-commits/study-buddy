@@ -52,6 +52,7 @@ export function AuthProvider({ children }) {
   const signIn = (email, password) => supabase.auth.signInWithPassword({ email, password })
   const signUp = (email, password, name, role) =>
     supabase.auth.signUp({ email, password, options: { data: { full_name: name, role } } })
+  const resend = (email) => supabase.auth.resend({ type: 'signup', email })
   // Masuk dengan Google. peran = 'student' | 'study-buddy' | 'admin' (halaman login yang dipakai)
   const signInGoogle = (peran) => {
     sessionStorage.setItem('sb-want', peran === 'study-buddy' ? 'buddy' : '')
@@ -61,5 +62,5 @@ export function AuthProvider({ children }) {
   const refresh = async () => { if (!isDemo) { const { data } = await supabase.auth.getSession(); await loadProfile(data.session) } }
   const demoLogin = (role, approval = 'approved') => setUser({ id: role === 'buddy' ? 'b1' : 'u1', name: role === 'admin' ? 'Admin Demo' : 'Pengguna Demo', role, approval, whatsapp: '081234567890' })
 
-  return <AuthCtx.Provider value={{ user, loading, authError, signIn, signUp, signInGoogle, signOut, refresh, demoLogin }}>{children}</AuthCtx.Provider>
+  return <AuthCtx.Provider value={{ user, loading, authError, signIn, signUp, signInGoogle, resend, signOut, refresh, demoLogin }}>{children}</AuthCtx.Provider>
 }

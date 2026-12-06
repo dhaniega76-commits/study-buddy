@@ -29,7 +29,7 @@ export default function DashboardShell({ role, roleLabel, tabs, active, onTab, c
         <header className="dash-top">
           <h1>{current?.label}</h1>
           <div className="row">
-          <ThemeToggle />
+          <ThemeToggle inline />
           <div className="dash-user">
             <button className="icon-btn" aria-label="Notifikasi" onClick={() => onTab(tabs.find((t) => t.icon === 'bell')?.key || active)}><Icon name="bell" /></button>
             <div className="avatar sm">{initials(user?.name || 'P')}</div>

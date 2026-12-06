@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { createBuddy } from '../lib/api'
 import { LEVELS, METHODS } from '../lib/constants'
 
-const EMPTY = { name: '', email: '', password: '', education: '', bio: '', subjects: '', levels: ['Universitas'], methods: ['online'], price: 50000 }
+const EMPTY = { name: '', email: '', password: '', education: '', bio: '', subjects: '', levels: ['Mahasiswa'], methods: ['online'], price: 50000 }
 
 // Form admin: tambah Study Buddy baru (akun + profil sekaligus)
 export default function AddBuddyForm({ onDone }) {
@@ -17,7 +17,7 @@ export default function AddBuddyForm({ onDone }) {
     if (!f.levels.length || !f.methods.length) return setMsg({ type: 'err', text: 'Pilih minimal satu jenjang dan satu metode.' })
     setBusy(true)
     try {
-      await createBuddy({ ...f, price: Number(f.price), subjects: f.subjects.split(',').map((s) => s.trim()).filter(Boolean) })
+      await createBuddy({ ...f, price: Number(f.price), subjects: f.subjects.split(',').map((s) => s.trim().replace(/^./, (c) => c.toUpperCase())).filter(Boolean) })
       setMsg({ type: 'ok', text: `Study Buddy ${f.name} ditambahkan. Berikan email dan kata sandi ini kepadanya.` })
       setF(EMPTY); onDone?.()
     } catch (err) { setMsg({ type: 'err', text: err.message }) }

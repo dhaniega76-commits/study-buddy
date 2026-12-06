@@ -9,7 +9,7 @@ npm run dev        # tanpa .env = mode demo (data contoh)
 ```
 
 ## Hubungkan Supabase
-1. Buat project di supabase.com, jalankan `supabase/schema.sql` di SQL Editor. (Sudah pernah menjalankannya? Jalankan berurutan: `update-fitur.sql`, `update-fitur-2.sql`, `update-fitur-3.sql`, `fix-grants.sql`, `update-fitur-4.sql` (layanan, sesi Student↔Student, produk digital, profil), lalu `fix-search-path.sql`. Peran akun salah? Pakai `fix-roles.sql`. Jangan jalankan `schema.sql` lagi di proyek yang sudah ada.), lalu `supabase/update-fitur-3.sql` (login Google & persetujuan Study Buddy), lalu `supabase/fix-grants.sql` (izin tabel; wajib jika muncul "permission denied for table"), lalu `supabase/fix-search-path.sql`. Peran akun salah? Pakai `supabase/fix-roles.sql`.)
+1. Buat project di supabase.com, jalankan `supabase/schema.sql` di SQL Editor. (Sudah pernah menjalankannya? Jalankan berurutan: `update-fitur.sql`, `update-fitur-2.sql`, `update-fitur-3.sql`, `fix-grants.sql`, `update-fitur-4.sql` (layanan, sesi Student↔Student, produk digital, profil), `update-fitur-5.sql` (diskon, opsi accountability, mapel admin, jenjang SMA/Mahasiswa), lalu `fix-search-path.sql`. Peran akun salah? Pakai `fix-roles.sql`. Jangan jalankan `schema.sql` lagi di proyek yang sudah ada.), lalu `supabase/update-fitur-3.sql` (login Google & persetujuan Study Buddy), lalu `supabase/fix-grants.sql` (izin tabel; wajib jika muncul "permission denied for table"), lalu `supabase/fix-search-path.sql`. Peran akun salah? Pakai `supabase/fix-roles.sql`.)
 2. Salin `.env.example` jadi `.env`, isi URL dan anon key.
 3. Daftar akun lewat halaman Masuk; jadikan admin lewat SQL (lihat akhir schema.sql).
 

@@ -14,7 +14,7 @@ export default function BuddyProfileForm({ user, me }) {
   const [msg, setMsg] = useState('')
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const flip = (k, v) => setF({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] })
-  const list = (s) => s.split(',').map((x) => x.trim()).filter(Boolean)
+  const list = (s) => s.split(',').map((x) => x.trim().replace(/^./, (c) => c.toUpperCase())).filter(Boolean)
   const filled = [f.avatar_url, f.headline, f.education, f.experience_years, f.teaching_style, f.achievements, f.bio, f.subjects, f.levels.length, f.methods.length].filter(Boolean).length
   const complete = Math.round((filled / 10) * 100)
 

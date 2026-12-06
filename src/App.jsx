@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
+import Sky from './components/Sky.jsx'
 import Footer from './components/Footer.jsx'
 import Protected from './components/Protected.jsx'
 import Home from './pages/Home.jsx'
@@ -19,7 +20,8 @@ export default function App() {
   const { pathname } = useLocation()
   const inDash = DASH.some((p) => pathname.startsWith(p)) // dashboard punya navigasi sendiri
   return (
-    <>
+    <div className={`app ${inDash ? '' : pathname === '/' ? 'scene-full' : 'scene-compact'}`}>
+      {!inDash && <Sky full={pathname === '/'} />}
       {!inDash && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
@@ -34,6 +36,6 @@ export default function App() {
         <Route path="/admin" element={<Protected role="admin"><AdminDashboard /></Protected>} />
       </Routes>
       {!inDash && <Footer />}
-    </>
+    </div>
   )
 }
